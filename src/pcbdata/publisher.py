@@ -60,12 +60,65 @@ class Publisher:
         commit = result.get("commit_id")
         if not isinstance(commit, str) or not commit:
             raise RuntimeError("Upload returned no immutable commit ID")
+        reference = {"repo_id": repo, "revision": commit, "path": remote, "sha256": digest, "bytes": size}
+        return self.readback_verified(reference)
+
+    def readback_verified(self, reference):
         with tempfile.TemporaryDirectory(prefix="readback-", dir=self.work) as temporary:
-            received = self.api.download_file(repo, "dataset", remote, revision=commit, local_dir=temporary,
-                                              force=True, expected_sha256=digest, file_size=size)
-            if Path(received).stat().st_size != size or sha256_file(received) != digest:
+            received = self.api.download_file(reference["repo_id"], "dataset", reference["path"],
+                                              revision=reference["revision"], local_dir=temporary, force=True,
+                                              expected_sha256=reference["sha256"], file_size=reference["bytes"])
+            if Path(received).stat().st_size != reference["bytes"] or sha256_file(received) != reference["sha256"]:
                 raise ValueError("Uploaded artifact failed independent readback")
-        return {"repo_id": repo, "revision": commit, "path": remote, "sha256": digest, "bytes": size}
+        return reference
+
+    def publish_objects(self, row):
+        sid = volume_id(row)
+        target = int(os.environ.get("PCB_SHARD_BYTES", str(512 * 1024 * 1024)))
+        parallel = max(1, min(8, int(os.environ.get("PCB_PACKAGE_WORKERS", "4"))))
+        batches = list(object_batches(self.catalog.pending_objects(row), target))
+
+        def encrypt(batch):
+            theme, objects = batch
+            cipher, receipt = encrypt_objects(objects, self.work / "packages" / theme, self.recipient)
+            return theme, objects, cipher, receipt
+
+        groups = {}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=parallel) as pool:
+            for theme, objects, cipher, receipt in pool.map(encrypt, batches):
+                groups.setdefault(theme, []).append((objects, cipher, receipt))
+        for theme, packages in groups.items():
+            repo = self.owner + "/" + theme
+            self.api.upload_folder(repo, "dataset", self.work / "packages" / theme,
+                                   path_in_repo=f"{self.prefix}/shards", revision="master",
+                                   allow_patterns=[cipher.name for _, cipher, _ in packages],
+                                   max_workers=parallel, use_cache=True, disable_tqdm=True, sync_remote_repo=False,
+                                   tracker_path=str(self.work / f"upload-{sid}-{theme}.json"),
+                                   commit_message=f"Publish encrypted source packages for {row['path']}")
+            # This small receipt creates one immutable snapshot after every blob
+            # commit, including an all-cached retry of upload_folder.
+            seal = self.work / f"seal-{sid}-{theme}.json"
+            seal.write_text(json.dumps({"source_id": sid, "packages": [receipt for _, _, receipt in packages]}))
+            anchor = self.upload_verified(seal, repo, f"{self.prefix}/seals/{sid}-{theme}.json")
+            references = []
+            for objects, cipher, receipt in packages:
+                reference = {"repo_id": repo, "revision": anchor["revision"],
+                             "path": f"{self.prefix}/shards/{cipher.name}",
+                             "sha256": receipt["cipher_sha256"], "bytes": receipt["cipher_bytes"],
+                             "cipher_sha256": receipt["cipher_sha256"], "cipher_bytes": receipt["cipher_bytes"],
+                             "encryption": "age-v1"}
+                references.append((objects, cipher, receipt, reference))
+            with concurrent.futures.ThreadPoolExecutor(max_workers=parallel) as pool:
+                futures = {pool.submit(self.readback_verified, ref): (objects, cipher, receipt)
+                           for objects, cipher, receipt, ref in references}
+                for future in concurrent.futures.as_completed(futures):
+                    objects, cipher, receipt = futures[future]
+                    location = future.result()
+                    self.catalog.locate(objects, location)
+                    print(json.dumps({"event": "shard_verified", "source": row["path"], "repo": repo,
+                                      "bytes": location["bytes"], "objects": len(objects)}), flush=True)
+                    cipher.unlink()
+                    (cipher.parent / (receipt["package_id"] + ".json")).unlink(missing_ok=True)
 
     def process(self, row, cipher):
         sid = volume_id(row)
@@ -90,18 +143,7 @@ class Publisher:
             temporary.replace(inventory_path)
         facts, issues = extract_relations(unpacked, inventory, row)
         self.catalog.ingest(row, unpacked, inventory, facts, issues)
-        target = int(os.environ.get("PCB_SHARD_BYTES", str(512 * 1024 * 1024)))
-        for theme, objects in object_batches(self.catalog.pending_objects(row), target):
-            cipher_package, receipt = encrypt_objects(objects, self.work / "packages", self.recipient)
-            location = self.upload_verified(cipher_package, self.owner + "/" + theme,
-                                             f"{self.prefix}/shards/{cipher_package.name}")
-            location.update({"cipher_sha256": receipt["cipher_sha256"], "cipher_bytes": receipt["cipher_bytes"],
-                             "encryption": "age-v1"})
-            self.catalog.locate(objects, location)
-            print(json.dumps({"event": "shard_verified", "source": row["path"], "repo": location["repo_id"],
-                              "bytes": location["bytes"], "objects": len(objects)}), flush=True)
-            cipher_package.unlink()
-            (cipher_package.parent / (receipt["package_id"] + ".json")).unlink(missing_ok=True)
+        self.publish_objects(row)
         document = self.catalog.volume_document(row)
         manifest = folder / "manifest.json.gz"
         # mtime=0 makes metadata output stable; all original metadata is inside occurrences/objects.

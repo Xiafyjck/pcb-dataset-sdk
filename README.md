@@ -79,6 +79,9 @@ turn pins all lookup catalogs and encrypted objects. An independently obtained
 The publishing process downloads at most two source volumes concurrently,
 authenticates each whole source, preserves original bytes and tar metadata,
 deduplicates object storage, and encrypts independently retriable packages.
+Up to four content packages are encrypted concurrently, blob transfers are
+batched, and package readbacks run concurrently. `PCB_PACKAGE_WORKERS` controls
+this bounded parallelism (1–8); original downloads remain separately bounded.
 Every uploaded package and source manifest is downloaded back and checked before
 that source is marked complete. Each object locator pins a ModelScope commit.
 Source-volume completion markers and public manifests remain remotely available;

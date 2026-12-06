@@ -18,6 +18,7 @@ class MemoryHub:
         self.heads, self.commits = {}, {}
         self.sequence = 0
         self.corrupt = False
+        self.corrupt_cipher = False
 
     def _commit(self, repo, changes):
         snapshot = dict(self.heads.get(repo, {}))
@@ -31,15 +32,16 @@ class MemoryHub:
     def upload_file(self, repo, repo_type, local, remote, **kwargs):
         return self._commit(repo, {remote: Path(local).read_bytes()})
 
-    def upload_folder(self, repo, repo_type, folder, path_in_repo, **kwargs):
+    def upload_folder(self, repo, repo_type, folder, path_in_repo, allow_patterns=None, **kwargs):
         folder = Path(folder)
         return self._commit(repo, {path_in_repo + "/" + str(p.relative_to(folder)): p.read_bytes()
-                                   for p in folder.rglob("*") if p.is_file()})
+                                   for p in folder.rglob("*") if p.is_file() and
+                                   (allow_patterns is None or str(p.relative_to(folder)) in allow_patterns)})
 
     def download_file(self, repo, repo_type, remote, revision=None, local_dir=None, cache_dir=None, **kwargs):
         snapshot = self.heads[repo] if revision in (None, "master") else self.commits[(repo, revision)]
         raw = snapshot[remote]
-        if self.corrupt:
+        if self.corrupt or (self.corrupt_cipher and remote.endswith(".tar.age")):
             raw = raw[:-1] + bytes([raw[-1] ^ 1])
         path = Path(local_dir or cache_dir) / repo.replace("/", "--") / (revision or "master") / remote
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -148,6 +150,30 @@ class PublicationTests(unittest.TestCase):
             self.publisher.process(self.row, self.cipher)
         self.assertFalse(self.publisher.catalog.completed(self.row))
         self.assertTrue(list((self.publisher.work / "volumes").rglob("*.epro2")))
+
+    def test_multiple_packages_resume_after_cipher_readback_failure(self):
+        previous = os.environ.get("PCB_SHARD_BYTES")
+        os.environ["PCB_SHARD_BYTES"] = "32"
+        try:
+            self.hub.corrupt_cipher = True
+            with self.assertRaises(ValueError):
+                self.publisher.process(self.row, self.cipher)
+            self.assertFalse(self.publisher.catalog.completed(self.row))
+            before = {path: raw for files in self.hub.heads.values() for path, raw in files.items()
+                      if path.endswith(".tar.age")}
+            self.assertGreater(len(before), 1)
+            self.hub.corrupt_cipher = False
+            self.publisher.process(self.row, self.cipher)
+            self.assertTrue(self.publisher.catalog.completed(self.row))
+            after = {path: raw for files in self.hub.heads.values() for path, raw in files.items()
+                     if path.endswith(".tar.age")}
+            self.assertEqual(before, after)
+            self.assertEqual(self.publisher.catalog.statistics()["occurrences"], 3)
+        finally:
+            if previous is None:
+                os.environ.pop("PCB_SHARD_BYTES", None)
+            else:
+                os.environ["PCB_SHARD_BYTES"] = previous
 
 
 if __name__ == "__main__":
