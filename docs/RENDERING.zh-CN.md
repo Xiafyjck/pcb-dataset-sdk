@@ -21,6 +21,10 @@
 
 因此，“换成 Windows 就能运行”仍需验证，不能由文档平台示例直接推出结论。
 
+追加核查已只读提取官方 Windows `3.2.215.exe`（225,660,152 字节，SHA-256 `4fb08ac2353db0712b784cec94ede08bf1a3cbeb65d10c03e92a46d4b4fe8d22`），没有运行安装器。
+其中 `app.js`、`cli.js`、`package.json`、`version.txt` 与上述 Linux 包逐字节相同，`cli.js` 也为 46 字节占位。
+**仅切换到这个公开同版 Windows 包，没有证据能解决 CLI 缺口。需要实际包含已实现 CLI 的官方构建。**
+
 另一个需要验证的点是文件导入：`open --path` 文档列举 `.eprj / .eprj2 / .eprj3 / .elib`，未列出本批 `.epro2`。
 官方提供 [importProjectByProjectFile](https://prodocs.easyeda.com/en/api/reference/pro-api.sys_filemanager.importprojectbyprojectfile.html)，文档中的 `JLCEDA Pro` 文件类型和离线本地路径是导入候选；该接口标为 Beta，尚未在本批项目上实测。
 
@@ -49,7 +53,7 @@
 
 | 路线 | 已有依据 | 还缺什么 |
 | --- | --- | --- |
-| 官方 CLI 的 Windows x64 环境 | 官方指南以 Windows 为基准 | 确认公开包确有 CLI；可运行的隔离 Windows 工作环境；验证 `.epro2` 完整导入 |
+| 官方 CLI 的 Windows x64 环境 | 官方指南以 Windows 为基准；公开 3.2.215 包的 CLI 入口仍是占位 | 确实实现 CLI 的官方构建；隔离 Windows 工作环境；验证 `.epro2` 完整导入 |
 | Bohrium Linux 官方客户端 | 客户端与私有显示服务可以启动 | 实际具备 CLI 的官方 Linux build 或明确支持的扩展自动调用入口；完整图形运行时 |
 
 现有 `pcblite_visual` 只能生成 PCB 的近似 SVG，没有原理图支持，不符合此数据集的官方渲染标准。

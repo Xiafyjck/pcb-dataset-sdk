@@ -9,7 +9,9 @@ from .relations import digest_id, path_identity, theme_for, volume_id
 class Catalog:
     def __init__(self, path):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(path)
+        # CPFS readers can hold a rollback-journal read lock longer than SQLite's
+        # default five seconds. Keep durable DELETE journaling and wait boundedly.
+        self.db = sqlite3.connect(path, timeout=120)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=DELETE")
         self.db.execute("PRAGMA synchronous=FULL")
@@ -24,11 +26,14 @@ class Catalog:
                 case_alias TEXT, inventory_json TEXT NOT NULL);
             CREATE INDEX IF NOT EXISTS occurrences_entity ON occurrences(entity_kind,entity_id);
             CREATE INDEX IF NOT EXISTS occurrences_source ON occurrences(source_id);
+            CREATE INDEX IF NOT EXISTS occurrences_alias ON occurrences(case_alias,entity_id);
             CREATE INDEX IF NOT EXISTS occurrences_object ON occurrences(sha256);
             CREATE INDEX IF NOT EXISTS objects_hash_bytes ON objects(sha256,bytes);
             CREATE TABLE IF NOT EXISTS facts(id TEXT PRIMARY KEY, source_id TEXT NOT NULL,
                 entity_kind TEXT, entity_id TEXT, case_alias TEXT, kind TEXT NOT NULL, fact_json TEXT NOT NULL);
             CREATE INDEX IF NOT EXISTS facts_entity ON facts(entity_kind,entity_id);
+            CREATE INDEX IF NOT EXISTS facts_source ON facts(source_id);
+            CREATE INDEX IF NOT EXISTS facts_alias ON facts(case_alias,entity_id);
             CREATE TABLE IF NOT EXISTS issues(id TEXT PRIMARY KEY, source_id TEXT NOT NULL, issue_json TEXT NOT NULL);
         """)
 

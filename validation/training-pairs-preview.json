@@ -171,7 +171,7 @@
     "catalog_revision": "274189d389f25287460eb7d2c972d0c6924d30e6"
   },
   "unit_tests": {
-    "passed": 26,
+    "passed": 27,
     "official_renderer_execution_included": false
   }
 }
