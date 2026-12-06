@@ -14,6 +14,21 @@ AGE_URL = "https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.
 AGE_SHA256 = "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd"
 
 
+def cuda_python():
+    candidates = [sys.executable, "/opt/venv/bin/python", "/opt/conda/bin/python",
+                  "/usr/local/bin/python", "/usr/local/bin/python3"]
+    for executable in dict.fromkeys(candidates):
+        if not Path(executable).is_file():
+            continue
+        check = subprocess.run(
+            [executable, "-c", "import torch; assert torch.cuda.is_available()"],
+            capture_output=True, timeout=45,
+        )
+        if check.returncode == 0:
+            return executable
+    raise RuntimeError("No CUDA-enabled Python interpreter found in the selected image")
+
+
 def main():
     root = Path(os.environ.get("PCB_WORK_DIR", "/trisol/output/pcb-publish"))
     root.mkdir(parents=True, exist_ok=True)
@@ -50,15 +65,18 @@ def main():
         age.chmod(0o700)
     env = os.environ.copy()
     env["PATH"] = str(tools) + os.pathsep + env.get("PATH", "")
-    env["PYTHONPATH"] = str(code / "src")
+    dependencies = root / "python-dependencies"
+    env["PYTHONPATH"] = os.pathsep.join([str(code / "src"), str(dependencies)])
     env["PCB_WORK_DIR"] = str(root)
     env["MODELSCOPE_CACHE"] = str(root / "hub-cache")
     # Upload state must survive process restarts on PFS, unlike ephemeral /tmp.
-    subprocess.run([sys.executable, "-m", "pip", "install", "modelscope-hub==0.7.2"], check=True,
-                   stdout=subprocess.DEVNULL)
-    child = subprocess.Popen([sys.executable, "-u", str(code / "cloud/keepalive.py")], env=env)
+    python = cuda_python()
+    print(json.dumps({"event": "runtime_selected", "python": python}), flush=True)
+    subprocess.run([python, "-m", "pip", "install", "--no-cache-dir", "--target", str(dependencies),
+                    "modelscope-hub==0.7.2"], check=True, stdout=subprocess.DEVNULL)
+    child = subprocess.Popen([python, "-u", str(code / "cloud/keepalive.py")], env=env)
     try:
-        command = [sys.executable, "-u", str(code / "cloud/inspect_samples.py")]
+        command = [python, "-u", str(code / "cloud/inspect_samples.py")]
         result = subprocess.run(command, env=env)
         if child.poll() is not None and child.returncode:
             raise RuntimeError("GPU keepalive failed")
