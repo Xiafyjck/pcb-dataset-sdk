@@ -4,8 +4,10 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import tarfile
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -156,6 +158,7 @@ class PublicationTests(unittest.TestCase):
         stats = self.publisher.catalog.statistics()
         self.assertEqual(stats["objects"], 2)
         self.assertEqual(stats["occurrences"], 3)
+        self.assertEqual(stats["occurrence_plaintext_bytes"], len(self.metadata_bytes) + 2 * len(self.design))
         self.assertTrue(self.publisher.catalog.completed(self.row))
         before = self.hub.sequence
         self.publisher.process(self.row, self.cipher)
@@ -263,6 +266,60 @@ class PublicationTests(unittest.TestCase):
                 os.environ.pop("PCB_SHARD_BYTES", None)
             else:
                 os.environ["PCB_SHARD_BYTES"] = previous
+
+    def test_preparation_overlaps_publication_without_catalog_writer_races(self):
+        second = dict(self.row, path="second.tar.age")
+        publishing = threading.Event()
+        next_prepared = threading.Event()
+        original_prepare, original_process = self.publisher.prepare, self.publisher.process
+        main_thread = threading.get_ident()
+
+        def prepare(row, cipher):
+            self.assertNotEqual(threading.get_ident(), main_thread)
+            if row == second:
+                self.assertTrue(publishing.wait(timeout=5))
+            result = original_prepare(row, cipher)
+            if row == second:
+                next_prepared.set()
+            return result
+
+        def process(row, cipher, prepared=None):
+            self.assertEqual(threading.get_ident(), main_thread)
+            if row == self.row:
+                publishing.set()
+                self.assertTrue(next_prepared.wait(timeout=5))
+            return original_process(row, cipher, prepared)
+
+        with patch("pcbdata.publisher.source_volumes", return_value=[self.row, second]), \
+                patch("pcbdata.publisher.fetch_source", return_value=self.cipher), \
+                patch.object(self.publisher, "prepare", side_effect=prepare), \
+                patch.object(self.publisher, "process", side_effect=process):
+            release = self.publisher.run(workers=2)
+        self.assertEqual(release["state"], "complete")
+        self.assertEqual(release["statistics"]["completed_volumes"], 2)
+        self.assertEqual(release["statistics"]["objects"], 2)
+        self.assertEqual(release["statistics"]["occurrences"], 6)
+        self.assertEqual(release["statistics"]["occurrence_plaintext_bytes"],
+                         2 * (len(self.metadata_bytes) + 2 * len(self.design)))
+
+    def test_lost_ephemeral_staging_rebuilt_from_retained_source(self):
+        self.publisher.catalog.close()
+        self.publisher = Publisher(self.root / "run", self.root, self.recipient, self.identity,
+                                   api=self.hub, staging_dir=self.root / "fast-disk")
+        prepared = self.publisher.prepare(self.row, self.cipher)
+        self.assertTrue(prepared["unpacked"].is_relative_to(self.root / "fast-disk"))
+        self.publisher.catalog.ingest(self.row, prepared["unpacked"], prepared["inventory"],
+                                      prepared["facts"], prepared["issues"])
+        shutil.rmtree(prepared["unpacked"])
+        self.publisher.process(self.row, self.cipher)
+        self.assertTrue(self.publisher.catalog.completed(self.row))
+        self.assertEqual(self.publisher.catalog.statistics()["occurrences"], 3)
+        self.assertFalse(prepared["unpacked"].exists())
+        self.assertTrue((prepared["folder"] / "inventory.json").exists())
+        self.assertTrue(self.cipher.exists())
+        self.publisher.export_release(expected=1)
+        dataset = Dataset(cache_dir=self.root / "rebuilt-reader", identity=self.identity, age=self.age, api=self.hub)
+        self.assertEqual(dataset.fetch_revision(self.project_id, "r2", self.root / "restored.epro2").read_bytes(), self.design)
 
 
 if __name__ == "__main__":

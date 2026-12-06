@@ -77,12 +77,18 @@ the ModelScope commit containing the desired release document. The document in
 turn pins all lookup catalogs and encrypted objects. An independently obtained
 `expected_release_sha256` can also authenticate that document.
 
-The publishing process downloads at most two source volumes concurrently,
-authenticates each whole source, preserves original bytes and tar metadata,
+The publishing process prepares up to two future source volumes concurrently
+while publishing the current volume. It authenticates each whole source, preserves original bytes and tar metadata,
 deduplicates object storage, and encrypts independently retriable packages.
 Up to four content packages are encrypted concurrently, blob transfers are
 batched, and package readbacks run concurrently. `PCB_PACKAGE_WORKERS` controls
 this bounded parallelism (1–8); original downloads remain separately bounded.
+Preparation workers download, authenticate, extract and parse their own volume;
+only the publication thread writes the shared catalog and assigns deduplicated
+object locations. `PCB_DOWNLOAD_WORKERS` controls preparation concurrency
+(1–8, default 2), with at most that many future volumes plus the current one staged.
+Covering indexes keep progress aggregation from doing random full-table lookups
+on the shared filesystem, and each completed volume computes its statistics once.
 Every uploaded package and source manifest is downloaded back and checked before
 that source is marked complete. Each object locator pins a ModelScope commit.
 Newly committed files receive bounded readback retries. For content packages,
@@ -132,7 +138,12 @@ include source discrepancies instead of silently discarding the affected files.
 The active route uses an existing authorized Bohrium development task and
 downloads individual pinned Wenyon volumes directly. Large files, resumable
 state and temporary plaintext stay in `/trisol/output/pcb-publication` on its
-shared filesystem; the Mac is only a code and control workstation. The mounted
+shared filesystem; the Mac is only a code and control workstation. Temporary
+extracted files use a private directory under the cloud node's `/tmp` by default
+(`PCB_STAGING_DIR` overrides it). Original encrypted source volumes, inventories
+and checkpoints remain on the shared filesystem until publication is verified.
+If node-local staging disappears, it is rebuilt from the retained source;
+unfinished legacy staging directories are reused on restart. The mounted
 dataset route is also supported by `cloud/bootstrap.py`, but is not required
 for this publication.
 

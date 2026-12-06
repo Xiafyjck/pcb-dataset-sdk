@@ -50,12 +50,16 @@ def fetch_source(row, root, bohr="bohr", mounts=None):
 
 
 class Publisher:
-    def __init__(self, root, indexes, recipient, identity, owner="Mask2X", release="20261206-v1", api=None):
+    def __init__(self, root, indexes, recipient, identity, owner="Mask2X", release="20261206-v1", api=None,
+                 staging_dir=None):
         self.root, self.indexes = Path(root), Path(indexes)
         self.identity, self.recipient = Path(identity), Path(recipient)
         self.owner, self.release = owner, release
         self.work = self.root / "publication" / release
         self.work.mkdir(parents=True, exist_ok=True)
+        self.staging_root = Path(staging_dir) / release if staging_dir else None
+        if self.staging_root:
+            self.staging_root.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.catalog = Catalog(self.work / "catalog.sqlite")
         if api is None:
             from modelscope_hub import HubApi
@@ -176,13 +180,22 @@ class Publisher:
                                   "previous_revision": anchor["revision"], "packages": len(pending),
                                   "attempt": attempt + 2}), flush=True)
 
-    def process(self, row, cipher):
+    def prepare(self, row, cipher):
+        """Authenticate and parse one volume without touching the shared catalog."""
+        started = time.monotonic()
         sid = volume_id(row)
-        if self.catalog.completed(row):
-            return
         folder = self.work / "volumes" / sid
-        unpacked, inventory_path = folder / "files", folder / "inventory.json"
+        legacy = folder / "files"
+        unpacked = (self.staging_root / sid / "files"
+                    if self.staging_root and not legacy.exists() else legacy)
+        inventory_path = folder / "inventory.json"
         folder.mkdir(parents=True, exist_ok=True)
+        unpacked.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        # Only abandoned extraction scratch directories in this source's own
+        # workspace; the verified original ciphertext remains in source-cache.
+        for abandoned in unpacked.parent.glob(".decrypt-*"):
+            if abandoned.is_dir() and not abandoned.is_symlink():
+                shutil.rmtree(abandoned)
         if inventory_path.exists() and unpacked.exists():
             inventory = json.loads(inventory_path.read_text())
             for entry in inventory:
@@ -198,6 +211,20 @@ class Publisher:
             temporary.write_text(json.dumps(inventory, ensure_ascii=False))
             temporary.replace(inventory_path)
         facts, issues = extract_relations(unpacked, inventory, row)
+        print(json.dumps({"event": "source_prepared", "source": row["path"], "files": len(inventory),
+                          "seconds": round(time.monotonic() - started, 3)}), flush=True)
+        return {"source_id": sid, "cipher": cipher, "folder": folder, "unpacked": unpacked,
+                "inventory": inventory, "facts": facts, "issues": issues}
+
+    def process(self, row, cipher, prepared=None):
+        if self.catalog.completed(row):
+            return
+        prepared = prepared or self.prepare(row, cipher)
+        sid = volume_id(row)
+        if prepared["source_id"] != sid:
+            raise ValueError("Prepared volume does not match its source")
+        folder, unpacked = prepared["folder"], prepared["unpacked"]
+        inventory, facts, issues = prepared["inventory"], prepared["facts"], prepared["issues"]
         self.catalog.ingest(row, unpacked, inventory, facts, issues)
         self.publish_objects(row)
         document = self.catalog.volume_document(row)
@@ -213,15 +240,21 @@ class Publisher:
         self.upload_verified(marker_path, self.control_repo, f"{self.prefix}/completed/{sid}.json")
         self.catalog.complete(row, marker)
         shutil.rmtree(unpacked)
+        if unpacked.parent != folder:
+            try:
+                unpacked.parent.rmdir()
+            except OSError:
+                pass
         try:
             Path(cipher).relative_to(self.root / "source-cache")
         except ValueError:
             pass
         else:
             Path(cipher).unlink()
+        statistics = self.catalog.statistics()
         print(json.dumps({"event": "source_complete", "volume": row["path"],
-                          "statistics": self.catalog.statistics()}), flush=True)
-        (self.work / "progress.json").write_text(json.dumps(self.catalog.statistics()))
+                          "statistics": statistics}), flush=True)
+        (self.work / "progress.json").write_text(json.dumps(statistics))
 
     def export_release(self, expected):
         catalog_dir = self.work / "export"
@@ -286,6 +319,8 @@ class Publisher:
             self.upload_verified(card, self.owner + "/" + theme, "README.md")
 
     def run(self, limit=None, workers=2, mounts=None):
+        if not 1 <= workers <= 8:
+            raise ValueError("Expected 1–8 preparation workers")
         rows = source_volumes(self.indexes)
         priority = ["pcb-v3-retrospective-2a236aca-0001.tar.age", "v3-first-000001.tar.age",
                     "pcb-v3-history-supplement-000001.tar.age", "public-products-000310.tar.age"]
@@ -294,19 +329,25 @@ class Publisher:
         if limit is not None:
             pending = pending[:limit]
         bohr = os.environ.get("PCB_BOHR", "bohr")
-        # Keep at most workers downloads in flight rather than queuing the TB corpus.
+        def fetch_and_prepare(row):
+            cipher = fetch_source(row, self.root, bohr, mounts)
+            return self.prepare(row, cipher)
+
+        # Prepare up to `workers` future volumes while the current one is
+        # published. Catalog writes and deduplication remain on this thread.
+        # At most workers + 1 source volumes are staged, never the TB corpus.
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
             queue = []
             iterator = iter(pending)
             for _ in range(workers):
                 row = next(iterator, None)
                 if row:
-                    queue.append((row, pool.submit(fetch_source, row, self.root, bohr, mounts)))
+                    queue.append((row, pool.submit(fetch_and_prepare, row)))
             while queue:
                 row, future = queue.pop(0)
-                cipher = future.result()
-                self.process(row, cipher)
-                row = next(iterator, None)
-                if row:
-                    queue.append((row, pool.submit(fetch_source, row, self.root, bohr, mounts)))
+                prepared = future.result()
+                following = next(iterator, None)
+                if following:
+                    queue.append((following, pool.submit(fetch_and_prepare, following)))
+                self.process(row, prepared["cipher"], prepared=prepared)
         return self.export_release(len(rows))

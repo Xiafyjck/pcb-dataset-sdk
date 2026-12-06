@@ -13,6 +13,7 @@ class Catalog:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=DELETE")
         self.db.execute("PRAGMA synchronous=FULL")
+        self.db.execute("PRAGMA cache_size=-65536")
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS volumes(id TEXT PRIMARY KEY, source_json TEXT NOT NULL,
                 status TEXT NOT NULL, marker_json TEXT);
@@ -23,6 +24,8 @@ class Catalog:
                 case_alias TEXT, inventory_json TEXT NOT NULL);
             CREATE INDEX IF NOT EXISTS occurrences_entity ON occurrences(entity_kind,entity_id);
             CREATE INDEX IF NOT EXISTS occurrences_source ON occurrences(source_id);
+            CREATE INDEX IF NOT EXISTS occurrences_object ON occurrences(sha256);
+            CREATE INDEX IF NOT EXISTS objects_hash_bytes ON objects(sha256,bytes);
             CREATE TABLE IF NOT EXISTS facts(id TEXT PRIMARY KEY, source_id TEXT NOT NULL,
                 entity_kind TEXT, entity_id TEXT, case_alias TEXT, kind TEXT NOT NULL, fact_json TEXT NOT NULL);
             CREATE INDEX IF NOT EXISTS facts_entity ON facts(entity_kind,entity_id);
@@ -105,7 +108,9 @@ class Catalog:
         result["completed_volumes"] = self.db.execute("SELECT count(*) FROM volumes WHERE status='complete'").fetchone()[0]
         result["unique_plaintext_bytes"] = self.db.execute("SELECT coalesce(sum(bytes),0) FROM objects").fetchone()[0]
         result["occurrence_plaintext_bytes"] = self.db.execute("""
-            SELECT coalesce(sum(o.bytes),0) FROM occurrences r JOIN objects o ON o.sha256=r.sha256
+            SELECT coalesce(sum(o.bytes),0)
+            FROM occurrences r INDEXED BY occurrences_object
+            JOIN objects o INDEXED BY objects_hash_bytes ON o.sha256=r.sha256
         """).fetchone()[0]
         return result
 
