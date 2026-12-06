@@ -1,5 +1,6 @@
 """Project-authorized GPU keepalive, owned and terminated by the job supervisor."""
 import argparse
+import concurrent.futures
 import signal
 import time
 
@@ -24,22 +25,33 @@ def main():
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
     torch.set_num_threads(1)
-    tensors = [(torch.randn((2048, 2048), device=f"cuda:{i}", dtype=torch.float16),
-                torch.empty((2048, 2048), device=f"cuda:{i}", dtype=torch.float16))
-               for i in range(torch.cuda.device_count())]
-    while running:
-        cycle = time.monotonic()
-        print("GPU keepalive pulse started", flush=True)
-        while running and time.monotonic() - cycle < args.duration:
-            frame = time.monotonic()
-            while running and time.monotonic() - frame < 0.1 * args.duty:
-                for index, (a, out) in enumerate(tensors):
-                    torch.mm(a, a, out=out)
-                    torch.cuda.synchronize(index)
-            time.sleep(max(0, 0.1 - (time.monotonic() - frame)))
-        print("GPU keepalive pulse completed", flush=True)
-        while running and time.monotonic() - cycle < args.period:
-            time.sleep(min(1, max(0, args.period - (time.monotonic() - cycle))))
+    def worker(index):
+        with torch.cuda.device(index):
+            a = torch.randn((2048, 2048), device=f"cuda:{index}", dtype=torch.float16)
+            out = torch.empty_like(a)
+            while running:
+                cycle = time.monotonic()
+                if index == 0:
+                    print("GPU keepalive pulse started", flush=True)
+                while running and time.monotonic() - cycle < args.duration:
+                    frame = time.monotonic()
+                    while running and time.monotonic() - frame < 0.1 * args.duty:
+                        torch.mm(a, a, out=out)
+                        torch.cuda.synchronize(index)
+                    time.sleep(max(0, 0.1 - (time.monotonic() - frame)))
+                if index == 0:
+                    print("GPU keepalive pulse completed", flush=True)
+                while running and time.monotonic() - cycle < args.period:
+                    time.sleep(min(1, max(0, args.period - (time.monotonic() - cycle))))
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=torch.cuda.device_count()) as pool:
+        futures = [pool.submit(worker, index) for index in range(torch.cuda.device_count())]
+        while running:
+            for future in futures:
+                if future.done():
+                    running = False
+                    future.result()
+            time.sleep(0.2)
 
 
 if __name__ == "__main__":

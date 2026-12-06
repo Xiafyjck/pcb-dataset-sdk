@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 import tarfile
@@ -32,6 +33,11 @@ def cuda_python():
 
 
 def main():
+    def terminate(signum, _frame):
+        raise SystemExit(128 + signum)
+
+    signal.signal(signal.SIGTERM, terminate)
+    signal.signal(signal.SIGINT, terminate)
     root = Path(os.environ.get("PCB_WORK_DIR", "/trisol/output/pcb-publish"))
     root.mkdir(parents=True, exist_ok=True)
     commit = os.environ["PCB_CODE_COMMIT"]

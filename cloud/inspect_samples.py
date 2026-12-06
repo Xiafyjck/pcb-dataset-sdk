@@ -49,6 +49,8 @@ def main():
                 cache.mkdir(parents=True, exist_ok=True)
                 source = cache / name
                 if not source.exists() or source.stat().st_size != row["bytes"] or sha256_file(source) != row["sha256"]:
+                    print(json.dumps({"event": "download_start", "volume": name,
+                                      "bytes": row["bytes"]}), flush=True)
                     command = [os.environ.get("PCB_BOHR", "bohr"), "--no-interactive", "wenyon", "dataset",
                                "download", row["dataset"], "--version", str(row["version"]), "--paths", name,
                                "--output-dir", str(cache), "--output", "json"]
@@ -57,6 +59,7 @@ def main():
                     result = subprocess.run(command, capture_output=True, env=download_env)
                     if result.returncode:
                         raise RuntimeError(f"Wenyon download failed for {name}, exit {result.returncode}")
+                    print(json.dumps({"event": "download_finished", "volume": name}), flush=True)
             target = root / "sample-files" / name.removesuffix(".tar.age")
             print(json.dumps({"event": "sample_start", "volume": name, "bytes": row["bytes"]}), flush=True)
             inventory_path = root / "sample-inventories" / (name + ".json")
