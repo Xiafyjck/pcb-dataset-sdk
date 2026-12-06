@@ -15,7 +15,8 @@ AGE_SHA256 = "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd"
 
 
 def cuda_python():
-    candidates = [sys.executable, "/opt/venv/bin/python", "/opt/conda/bin/python",
+    candidates = [os.environ.get("PCB_CUDA_PYTHON", ""), sys.executable,
+                  "/opt/venv/bin/python", "/opt/conda/bin/python",
                   "/usr/local/bin/python", "/usr/local/bin/python3"]
     for executable in dict.fromkeys(candidates):
         if not Path(executable).is_file():
@@ -23,6 +24,7 @@ def cuda_python():
         check = subprocess.run(
             [executable, "-c", "import torch; assert torch.cuda.is_available()"],
             capture_output=True, timeout=45,
+            env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
         )
         if check.returncode == 0:
             return executable
@@ -69,11 +71,16 @@ def main():
     env["PYTHONPATH"] = os.pathsep.join([str(code / "src"), str(dependencies)])
     env["PCB_WORK_DIR"] = str(root)
     env["MODELSCOPE_CACHE"] = str(root / "hub-cache")
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
     # Upload state must survive process restarts on PFS, unlike ephemeral /tmp.
     python = cuda_python()
     print(json.dumps({"event": "runtime_selected", "python": python}), flush=True)
-    subprocess.run([python, "-m", "pip", "install", "--no-cache-dir", "--target", str(dependencies),
-                    "modelscope-hub==0.7.2"], check=True, stdout=subprocess.DEVNULL)
+    installed = dependencies / ".modelscope-hub-0.7.2-ready"
+    if not installed.exists():
+        subprocess.run([python, "-m", "pip", "install", "--no-cache-dir", "--target", str(dependencies),
+                        "modelscope-hub==0.7.2"], check=True, stdout=subprocess.DEVNULL,
+                       env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+        installed.touch()
     child = subprocess.Popen([python, "-u", str(code / "cloud/keepalive.py")], env=env)
     try:
         command = [python, "-u", str(code / "cloud/inspect_samples.py")]

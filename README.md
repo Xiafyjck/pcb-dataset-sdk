@@ -60,5 +60,13 @@ the original documents.
 The project-authorized GPU keepalive process is supervised by the processing
 job, terminates with it, and does not generate synthetic CPU load.
 
+An existing authorized Bohrium development task can instead run
+`cloud/direct_launcher.py`. This route downloads individual pinned Wenyon
+volumes using the installed `bohr` CLI, verifies their delivery checksums and
+uses an isolated publication workspace. The launcher reads a personal Vault
+group in-process; credential values never appear in remote exec arguments.
+Additional Python dependencies go into the publication workspace, leaving
+existing development environments unchanged.
+
 Source data rights and attribution are preserved; the code repository does not
 assign a new license to third-party source files.
