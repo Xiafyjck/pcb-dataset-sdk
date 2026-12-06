@@ -108,5 +108,18 @@ group in-process; credential values never appear in remote exec arguments.
 Additional Python dependencies go into the publication workspace, leaving
 existing development environments unchanged.
 
+Dispatch and inspect a detached run from an authenticated controller:
+
+```sh
+python cloud/dispatch.py --job JOB_ID --vault-group VAULT_GROUP_ID --mode publish
+python cloud/status.py --job JOB_ID
+```
+
+Use `--bohr /path/to/bohr` if it is not on PATH. `VOUCH_CONFIG_DIR` can select an
+isolated authenticated controller profile. A successful launcher start is not
+completion: inspect `source_states`, `last_exported_release.state` and the
+702-volume target. Re-dispatching while the workspace is locked reports the
+existing run; after a failure, verified completed sources are skipped.
+
 Source data rights and attribution are preserved; the code repository does not
 assign a new license to third-party source files.
