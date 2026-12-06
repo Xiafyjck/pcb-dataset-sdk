@@ -17,6 +17,17 @@ from .relations import extract_relations, volume_id
 from .source import sha256_file, source_volumes
 
 
+def retryable_readback(error):
+    body = getattr(error, "response_body", None)
+    code = body.get("Code", body.get("code")) if isinstance(body, dict) else None
+    # Observed on freshly committed files: this download failure is reported
+    # as HTTP 400, which the Hub SDK otherwise treats as a permanent input error.
+    transient_download = getattr(error, "status_code", None) == 400 and str(code) == "10020101009"
+    return (transient_download or getattr(error, "status_code", None) == 404 or
+            getattr(error, "retryable", False) or type(error).__name__ in
+            ("NotExistError", "NotFoundError", "NetworkError", "ServerError", "RequestTimeoutError"))
+
+
 def fetch_source(row, root, bohr="bohr", mounts=None):
     ref = f"{row['dataset']}:{row['version']}"
     if mounts and ref in mounts:
@@ -80,16 +91,16 @@ class Publisher:
                 except Exception as error:
                     # Only a newly uploaded artifact gets this visibility grace
                     # period. Hash mismatches never count as successful reads.
-                    retryable = (getattr(error, "status_code", None) == 404 or type(error).__name__ in
-                                 ("NotExistError", "NotFoundError", "NetworkError", "ServerError", "RequestTimeoutError"))
                     remaining = deadline - time.monotonic()
-                    if not retryable or remaining <= 0:
+                    if not retryable_readback(error) or remaining <= 0:
                         raise
                     attempt += 1
                     print(json.dumps({"event": "readback_retry", "path": reference["path"],
                                       "revision": reference["revision"], "attempt": attempt,
                                       "error_type": type(error).__name__}), flush=True)
-                    time.sleep(min(delay, remaining))
+                    retry_after = getattr(error, "retry_after", None)
+                    pause = max(delay, retry_after) if isinstance(retry_after, (int, float)) else delay
+                    time.sleep(min(pause, remaining))
                     delay = min(30, delay * 2)
         return reference
 

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 from pcbdata.client import Dataset
-from pcbdata.publisher import Publisher
+from pcbdata.publisher import Publisher, retryable_readback
 from pcbdata.relations import extract_relations, normalized_reference
 
 
@@ -20,6 +20,7 @@ class MemoryHub:
         self.corrupt = False
         self.corrupt_cipher = False
         self.missing_reads = 0
+        self.read_errors = []
 
     def _commit(self, repo, changes):
         snapshot = dict(self.heads.get(repo, {}))
@@ -40,6 +41,8 @@ class MemoryHub:
                                    (allow_patterns is None or str(p.relative_to(folder)) in allow_patterns)})
 
     def download_file(self, repo, repo_type, remote, revision=None, local_dir=None, cache_dir=None, **kwargs):
+        if self.read_errors:
+            raise self.read_errors.pop(0)
         if self.missing_reads:
             self.missing_reads -= 1
             class NotYetVisible(Exception):
@@ -56,6 +59,18 @@ class MemoryHub:
 
 
 class ReferenceTests(unittest.TestCase):
+    def test_only_specific_download_400_is_retryable(self):
+        error = RuntimeError("download failed")
+        error.status_code = 400
+        error.response_body = {"Code": 10020101009}
+        self.assertTrue(retryable_readback(error))
+        error.response_body = {"Code": "invalid_parameter"}
+        self.assertFalse(retryable_readback(error))
+        error.status_code = 403
+        error.response_body = {"Code": 10020101009}
+        self.assertFalse(retryable_readback(error))
+        self.assertFalse(retryable_readback(ValueError("hash mismatch")))
+
     def test_public_asset_reference(self):
         self.assertEqual(normalized_reference("content/project/id/manifest.json", "../../../assets/a/file.zip"),
                          "assets/a/file.zip")
@@ -165,6 +180,23 @@ class PublicationTests(unittest.TestCase):
             self.publisher.process(self.row, self.cipher)
             self.assertTrue(self.publisher.catalog.completed(self.row))
             self.assertEqual(self.hub.missing_reads, 0)
+        finally:
+            if previous is None:
+                os.environ.pop("PCB_READBACK_RETRY_BASE_SECONDS", None)
+            else:
+                os.environ["PCB_READBACK_RETRY_BASE_SECONDS"] = previous
+
+    def test_download_business_error_400_retries_until_verified(self):
+        previous = os.environ.get("PCB_READBACK_RETRY_BASE_SECONDS")
+        os.environ["PCB_READBACK_RETRY_BASE_SECONDS"] = "0.05"
+        try:
+            error = RuntimeError("download failed")
+            error.status_code = 400
+            error.response_body = {"Code": 10020101009}
+            self.hub.read_errors = [error]
+            self.publisher.process(self.row, self.cipher)
+            self.assertTrue(self.publisher.catalog.completed(self.row))
+            self.assertFalse(self.hub.read_errors)
         finally:
             if previous is None:
                 os.environ.pop("PCB_READBACK_RETRY_BASE_SECONDS", None)
