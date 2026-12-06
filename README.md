@@ -9,11 +9,11 @@ revision relationships. Encrypted content packages live on ModelScope; public
 manifests describe provenance, quality issues and storage locations. Attachments
 remain ordinary files. Original metadata is retained alongside normalized views.
 
-Planned datasets:
+Publication destinations (the full release is still being built):
 
-- `Mask2X/pcb-design-history`
-- `Mask2X/pcb-projects`
-- `Mask2X/pcb-raw-materials`
+- [Mask2X/pcb-design-history](https://modelscope.cn/datasets/Mask2X/pcb-design-history)
+- [Mask2X/pcb-projects](https://modelscope.cn/datasets/Mask2X/pcb-projects)
+- [Mask2X/pcb-raw-materials](https://modelscope.cn/datasets/Mask2X/pcb-raw-materials)
 
 ```mermaid
 flowchart LR
@@ -45,7 +45,8 @@ pcbdata sources --indexes sources
 
 ## Research client
 
-Install the hub extra and the official `age` executable:
+Use Python 3.11 or later, install the hub extra, and install the official
+`age` executable (version 1.4.0 was validated with this publication's key):
 
 ```sh
 python -m pip install -e '.[hub]'
@@ -90,34 +91,62 @@ success response. Persistent failures retain the source and stop publication.
 Source-volume completion markers and public manifests remain remotely available;
 the local SQLite catalog and progress file live on the cloud shared filesystem.
 
+### Verified preview
+
+The one-project preview in `releases/20261206-v1.preview.json` pins a release
+document and its SHA-256 independently of ModelScope's moving branch. Its four
+design files passed a download, decryption and original-byte hash comparison;
+the acceptance record is in `validation/small-sample-roundtrip.json`.
+
+```python
+import json
+from pathlib import Path
+from pcbdata import Dataset
+
+lock = json.loads(Path("releases/20261206-v1.preview.json").read_text())
+preview = Dataset(
+    lock["release_id"],
+    release_revision=lock["revision"],
+    expected_release_sha256=lock["sha256"],
+    allow_incomplete=True,
+    identity="/private/path/key.txt",
+)
+print(preview.entities())
+```
+
+The preview is a deliberately incomplete release. Use its recorded commit with
+`--release-revision` and add `--allow-incomplete` when opening it. The full
+publication does not become complete until all 702 source volumes pass their
+verification and the final release manifest is published.
+
 Full publication has 702 expected source volumes. A preview or partially built
 catalog must not be interpreted as a complete release. Per-volume manifests
 include source discrepancies instead of silently discarding the affected files.
 
 ## Cloud processing
 
-`cloud/bootstrap.py` runs from an immutable Git commit in a Trisol custom task.
-Wenyon source versions are mounted read-only. Working data and resumable state
-use `/trisol/output/pcb-publish`, not the container temporary disk. Credentials
-are injected from a personal Config Vault group. Never add credentials or raw
-data to this repository.
+The active route uses an existing authorized Bohrium development task and
+downloads individual pinned Wenyon volumes directly. Large files, resumable
+state and temporary plaintext stay in `/trisol/output/pcb-publication` on its
+shared filesystem; the Mac is only a code and control workstation. The mounted
+dataset route is also supported by `cloud/bootstrap.py`, but is not required
+for this publication.
 
-The first cloud job validates representative complete history, baseline history,
-partial history and public-project volumes. It verifies ciphertext size and
-SHA-256, authenticates the entire age stream, records every member's bytes and
-tar metadata, and reports JSON/epro2 structure. Derived reports do not replace
-the original documents.
+Four representative complete-history, baseline-history, partial-history and
+public-project volumes have been validated, covering 2,367 original files.
+Checks include ciphertext size and SHA-256, authentication of each entire age
+stream, and an inventory of original member bytes and tar metadata. Derived
+reports do not replace the original documents.
 
 The project-authorized GPU keepalive process is supervised by the processing
 job, terminates with it, and does not generate synthetic CPU load.
 
-An existing authorized Bohrium development task can instead run
-`cloud/direct_launcher.py`. This route downloads individual pinned Wenyon
-volumes using the installed `bohr` CLI, verifies their delivery checksums and
-uses an isolated publication workspace. The launcher reads a personal Vault
+`cloud/direct_launcher.py` runs code from a fixed Git commit and uses an isolated
+publication workspace. The launcher reads a personal Config Vault
 group in-process; credential values never appear in remote exec arguments.
 Additional Python dependencies go into the publication workspace, leaving
-existing development environments unchanged.
+existing development environments unchanged. Never add credentials or raw
+data to this repository.
 
 Dispatch and inspect a detached run from an authenticated controller:
 
