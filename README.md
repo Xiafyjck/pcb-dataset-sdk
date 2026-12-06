@@ -1,5 +1,11 @@
 # PCB Dataset SDK
 
+**中文入口：[交付内容、数据组织与使用说明](docs/README.zh-CN.md)。**
+
+当前已实现 Python SDK、命令行、加密发布流水线，以及“原始 GIF + 版本表”的本地 HTML 预览。
+全量发布仍在进行；目前 SDK 固定预览目录只有一个工程、四个设计版本。
+已上传分卷的数量与 SDK 预览目录的规模是两回事，完整状态以 release manifest 为准。
+
 Lossless publication and research access for PCB design histories, projects,
 and raw supporting materials. Release completeness is reported by the published
 release manifest; a manifest marked `building` is not a complete dataset release.
@@ -136,9 +142,9 @@ include source discrepancies instead of silently discarding the affected files.
 ## Cloud processing
 
 The active route uses an existing authorized Bohrium development task and
-downloads individual pinned Wenyon volumes directly. Large files, resumable
-state and temporary plaintext stay in `/trisol/output/pcb-publication` on its
-shared filesystem; the Mac is only a code and control workstation. Temporary
+downloads individual pinned Wenyon volumes directly. Original encrypted volumes,
+publication packages and resumable state use `/trisol/output/pcb-publication` on
+its shared filesystem; the Mac is only a code and control workstation. Temporary
 extracted files use a private directory under the cloud node's `/tmp` by default
 (`PCB_STAGING_DIR` overrides it). Original encrypted source volumes, inventories
 and checkpoints remain on the shared filesystem until publication is verified.
