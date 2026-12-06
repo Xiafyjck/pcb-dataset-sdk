@@ -1,0 +1,76 @@
+"""Boot an immutable source checkout inside a Trisol custom task."""
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tarfile
+import urllib.request
+
+AGE_URL = "https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz"
+AGE_SHA256 = "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd"
+
+
+def main():
+    root = Path(os.environ.get("PCB_WORK_DIR", "/trisol/output/pcb-publish"))
+    root.mkdir(parents=True, exist_ok=True)
+    commit = os.environ["PCB_CODE_COMMIT"]
+    if len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit):
+        raise ValueError("PCB_CODE_COMMIT must be a full commit SHA")
+    archive_url = f"https://codeload.github.com/Xiafyjck/pcb-dataset-sdk/tar.gz/{commit}"
+    with urllib.request.urlopen(archive_url, timeout=120) as response:
+        source_bytes = response.read()
+    code = root / "code" / commit
+    if not code.exists():
+        code.mkdir(parents=True)
+        with tarfile.open(fileobj=io.BytesIO(source_bytes), mode="r:gz") as archive:
+            for member in archive:
+                parts = member.name.split("/")[1:]
+                if not parts or member.isdir():
+                    continue
+                if not member.isfile() or any(x in ("", ".", "..") for x in parts):
+                    raise ValueError("Unexpected code archive member")
+                target = code.joinpath(*parts)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with archive.extractfile(member) as stream, target.open("xb") as output:
+                    shutil.copyfileobj(stream, output)
+    tools = root / "tools"
+    tools.mkdir(exist_ok=True)
+    age = tools / "age"
+    if not age.exists():
+        with urllib.request.urlopen(AGE_URL, timeout=120) as response:
+            age_bytes = response.read()
+        if hashlib.sha256(age_bytes).hexdigest() != AGE_SHA256:
+            raise ValueError("age release checksum mismatch")
+        with tarfile.open(fileobj=io.BytesIO(age_bytes), mode="r:gz") as archive:
+            age.write_bytes(archive.extractfile("age/age").read())
+        age.chmod(0o700)
+    env = os.environ.copy()
+    env["PATH"] = str(tools) + os.pathsep + env.get("PATH", "")
+    env["PYTHONPATH"] = str(code / "src")
+    env["PCB_WORK_DIR"] = str(root)
+    env["MODELSCOPE_CACHE"] = str(root / "hub-cache")
+    # Upload state must survive process restarts on PFS, unlike ephemeral /tmp.
+    subprocess.run([sys.executable, "-m", "pip", "install", "modelscope-hub==0.7.2"], check=True,
+                   stdout=subprocess.DEVNULL)
+    child = subprocess.Popen([sys.executable, "-u", str(code / "cloud/keepalive.py")], env=env)
+    try:
+        command = [sys.executable, "-u", str(code / "cloud/inspect_samples.py")]
+        result = subprocess.run(command, env=env)
+        if child.poll() is not None and child.returncode:
+            raise RuntimeError("GPU keepalive failed")
+        raise SystemExit(result.returncode)
+    finally:
+        child.terminate()
+        try:
+            child.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait()
+
+
+if __name__ == "__main__":
+    main()

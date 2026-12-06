@@ -1,0 +1,3015 @@
+{
+  "complete_cases": {
+    "1451ace7": {
+      "designs": 570,
+      "gifs": 1
+    },
+    "28c1935c": {
+      "designs": 811,
+      "gifs": 1
+    },
+    "2a236aca": {
+      "designs": 4,
+      "gifs": 1
+    },
+    "350e1340": {
+      "designs": 433,
+      "gifs": 1
+    },
+    "4de0eacb": {
+      "designs": 287,
+      "gifs": 1
+    },
+    "512f7b75": {
+      "designs": 4,
+      "gifs": 1
+    },
+    "5b2c381c": {
+      "designs": 380,
+      "gifs": 1
+    },
+    "7a47de51": {
+      "designs": 1007,
+      "gifs": 1
+    },
+    "7b7db332": {
+      "designs": 149,
+      "gifs": 1
+    },
+    "7e6b3df1": {
+      "designs": 808,
+      "gifs": 1
+    },
+    "841b1c7e": {
+      "designs": 74,
+      "gifs": 1
+    },
+    "9fcc4525": {
+      "designs": 522,
+      "gifs": 1
+    },
+    "ae9656b8": {
+      "designs": 561,
+      "gifs": 1
+    },
+    "c5ee3a23": {
+      "designs": 3,
+      "gifs": 1
+    },
+    "d15c22e7": {
+      "designs": 418,
+      "gifs": 1
+    },
+    "d47221f1": {
+      "designs": 128,
+      "gifs": 1
+    },
+    "e9793a01": {
+      "designs": 364,
+      "gifs": 1
+    },
+    "e98bb471": {
+      "designs": 122,
+      "gifs": 1
+    },
+    "fb85cf7b": {
+      "designs": 85,
+      "gifs": 1
+    }
+  },
+  "datasets": [
+    {
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0001",
+      "plan_sha256": "4c879aec96de9ad726531492bef4e7dc036514d29d1c351919c25c39bced8768",
+      "readback_verified": true,
+      "receipt_sha256": "25c393e467d87b5680f7096482755cb609104d414ef5451c431b8fac826637b2",
+      "series": "full",
+      "version": 1,
+      "volumes": 4
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0002",
+      "plan_sha256": "a507a5e8d7ed211406bbd3fba65ac8086d0a4a52a5456115d485099c5827146a",
+      "readback_verified": true,
+      "receipt_sha256": "03f074780b89eec59bd389a19f4347d4c88186af9b4b94ba674e7536f98b31d2",
+      "series": "full",
+      "version": 1,
+      "volumes": 6
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0003",
+      "plan_sha256": "7880e744a22587634908e4f26ffe5566e7d0e70318f213327f91144358e79429",
+      "readback_verified": true,
+      "receipt_sha256": "590e88acec8967f4dff6df20dc76e36f1ff5560dd0ed52be1e61ad6cb70d3995",
+      "series": "full",
+      "version": 1,
+      "volumes": 5
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0004",
+      "plan_sha256": "91b6c6cfc5967e3a4c9bc4c3fb2f83a07f4e91a7b77099ccec8ed0f0d97ecdaa",
+      "readback_verified": true,
+      "receipt_sha256": "a0be15a53c117dc157023e85be781656cce30fd7a14a037a5fe119633ec7e6a2",
+      "series": "full",
+      "version": 1,
+      "volumes": 5
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0005",
+      "plan_sha256": "fa6d09e79bb33690fe22af5b0b95c6897c1b57e7c64822021347379ab4247076",
+      "readback_verified": true,
+      "receipt_sha256": "f6230b4cddb63f1c90437704b6a0fe70ab7674fe7d9a889d72bd6d8d76090473",
+      "series": "full",
+      "version": 1,
+      "volumes": 5
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0006",
+      "plan_sha256": "1941047fb23aade15839a03fc375cc784f824d056fb96c17a74965e02d5151a4",
+      "readback_verified": true,
+      "receipt_sha256": "abc63922236d4796db39ae46896cf70273ea1f4540707f0e6c4574a5d4795c32",
+      "series": "full",
+      "version": 1,
+      "volumes": 4
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0007",
+      "plan_sha256": "9121e527c346822ca7b00072b18a4a2e7d98fed7aa0b03bb4a497b13f220e2fa",
+      "readback_verified": true,
+      "receipt_sha256": "9caf3d692ea2f89a505a5535a2f55d79573e544afa80351e7eb871d05363b44a",
+      "series": "full",
+      "version": 1,
+      "volumes": 4
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0008",
+      "plan_sha256": "c61fe63d3b238ab8d571487789ad763f2e03de2a77ba8358d412e81c9af35d50",
+      "readback_verified": true,
+      "receipt_sha256": "fe57b3ee4904f665f13dbcf2d7b0ada6a8f9f23712b4e794c4cbd896e8a69081",
+      "series": "full",
+      "version": 1,
+      "volumes": 4
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0011",
+      "plan_sha256": "5e7f3dd80c2f7d1e82f8388698a49ae711bba36ca04a4ca17efe0b7b9c6086ec",
+      "readback_verified": true,
+      "receipt_sha256": "36b0a4fa7b1d72b880ba32f447086997085014cc06a21394454854937647c6c2",
+      "series": "full",
+      "version": 1,
+      "volumes": 3
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0021",
+      "plan_sha256": "f497b9f46fc61a2d7b38380f04630f8db16b031257f4e40469e974ce560d39d3",
+      "readback_verified": true,
+      "receipt_sha256": "7649bb9d73977905d50a106b18aa94b59f2212c65470e283ea1d32f4321d458e",
+      "series": "full",
+      "version": 1,
+      "volumes": 2
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0031",
+      "plan_sha256": "3c23d8f30debb9158114705156d2366badaaf6c04ae0bb8fdc895ef848c9755d",
+      "readback_verified": true,
+      "receipt_sha256": "db6189b75048cfa79a93001312f965df35a1d212a1ee7bc8146770ba668ad240",
+      "series": "full",
+      "version": 1,
+      "volumes": 2
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0041",
+      "plan_sha256": "eab4d291091c017d9f0a6a637bdbbbefb3b0fc7a86e852448ac5583b7af90fbc",
+      "readback_verified": true,
+      "receipt_sha256": "a72ab3549d241f19be1fed252453c21a43fc7c085d0c5371fed330488f682c25",
+      "series": "full",
+      "version": 1,
+      "volumes": 3
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0001",
+      "proof": "previous_verified_wenyon_readback",
+      "readback_verified": true,
+      "series": "gen87",
+      "version": 1,
+      "volumes": 1
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0002",
+      "plan_sha256": "03d4a60502a9849975439a000fb40c5de0f3e051b950e82000f89e208cf36a4d",
+      "readback_verified": true,
+      "receipt_sha256": "63431e85517a1b01c807d49b194a379ea15bb74e9928414ec9f44c92c58f2032",
+      "series": "gen87",
+      "version": 1,
+      "volumes": 4
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0003",
+      "plan_sha256": "5c37070e3bcf68ef53b99660bb7bd93b21778ba501446194e39385307705615c",
+      "readback_verified": true,
+      "receipt_sha256": "dadb33a903a0dbabe7f1f0281c0306f518e4fe94ba3efd55e48b439a49ad0f7b",
+      "series": "gen87",
+      "version": 1,
+      "volumes": 4
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0004",
+      "plan_sha256": "4a658d10d58aa07853d2273b3dfd038ea6ce4e9ec19f25e6b272025683eec479",
+      "readback_verified": true,
+      "receipt_sha256": "fbc5dc76012f9514abf722ff1c5de210b5a16ddbcd140410e57756b06db6a3da",
+      "series": "gen87",
+      "version": 1,
+      "volumes": 4
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0005",
+      "plan_sha256": "bcdce35636f8b2553c43297ceba192194c8e44e38f046ba5f8beb55c0a04380a",
+      "readback_verified": true,
+      "receipt_sha256": "b9d0ac3fe0cff939c05496acebb8e60a5a80fd503da7252b00273d6d27c5410a",
+      "series": "gen87",
+      "version": 1,
+      "volumes": 4
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0006",
+      "plan_sha256": "3ac509d68e631e81e19de1b75a01fea362ffc77c5892700c8c1570af294d96f4",
+      "readback_verified": true,
+      "receipt_sha256": "5daf30cd9a7d26011bdaf293c60ca6b3e5114b659ce352b0a82b2814091029eb",
+      "series": "gen87",
+      "version": 1,
+      "volumes": 4
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0007",
+      "plan_sha256": "4fa6708deb653b43fcd174dc9f455856c9d1920e22526e893b0f9142260cf305",
+      "readback_verified": true,
+      "receipt_sha256": "ad661b228a48d8eba88d401945a9484f0879620a8584e360ac28175bf88b885e",
+      "series": "gen87",
+      "version": 1,
+      "volumes": 4
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0008",
+      "plan_sha256": "426f5912916f82bc97a027e1ea4671136820d81361ec2ff043799d1cbbfa21a3",
+      "readback_verified": true,
+      "receipt_sha256": "f56ee0e3f101f9d6fcbd4daabc14a5b8224182ed85b4c4bee9cc8a75c3adfabc",
+      "series": "gen87",
+      "version": 1,
+      "volumes": 4
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0009",
+      "plan_sha256": "a8fc81113b22114a6355d79d4f8879ee4940e2a1a0c4f033bd61bcad7694e85f",
+      "readback_verified": true,
+      "receipt_sha256": "e1c7e52d28c3fc7e71600577e48bb66fca4d36564809e99ac25c86a0396ff043",
+      "series": "gen87",
+      "version": 1,
+      "volumes": 1
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0001",
+      "plan_sha256": "c14bf3e47c517d915f05c0ea1eea0a6dbf8c1db691a034be9476752b19beaeef",
+      "readback_verified": true,
+      "receipt_sha256": "bc34082c57700144d88ea34269cb0c591752b2daf95f761f85c21b1166f5f858",
+      "series": "partial",
+      "version": 1,
+      "volumes": 1
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0002",
+      "plan_sha256": "180e17dfe4f7de5754bda4282e7cd53d04f5033c8235cfde26900a4ec85fc3d4",
+      "readback_verified": true,
+      "receipt_sha256": "eab93f6a880ee2b9af5cc92df84c0777ffa1dfed0e00b3037e044476c2930c3a",
+      "series": "partial",
+      "version": 1,
+      "volumes": 2
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0003",
+      "plan_sha256": "a9d077965c32988a80796bbe2da90f64e6ec963958d7baa3af713891bdb904dc",
+      "readback_verified": true,
+      "receipt_sha256": "1d7e4d7cdadf2b3f226a1a0a0caae73cb36e25574d8c308ba00072039468c072",
+      "series": "partial",
+      "version": 1,
+      "volumes": 4
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0004",
+      "plan_sha256": "760855a664092034ee25298dbdf2ef2e508e31d9f589ca99f0821c31356bf615",
+      "readback_verified": true,
+      "receipt_sha256": "80ab4ec2f48db4a92d649913fa213093f454bcb772a29db110187f7abd20f80c",
+      "series": "partial",
+      "version": 1,
+      "volumes": 5
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0005",
+      "plan_sha256": "e8856141efdf36a2ce4d57f2d6056975217c521371f3c8400a98958dbd769acb",
+      "readback_verified": true,
+      "receipt_sha256": "eb5d02d9201329c6483733fd5f0f2c21861fc2be0b36049d596d13e48c5a4698",
+      "series": "partial",
+      "version": 1,
+      "volumes": 2
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0006",
+      "plan_sha256": "e6f7ba6c0a16024a1ff2a89d0ac70b2a7f2729e94e66483734baa8d8be7c062f",
+      "readback_verified": true,
+      "receipt_sha256": "e2723684168abd63cf4f0b000a063f8ba0945bc5bfb3376c664c2cdbcdbd50a0",
+      "series": "partial",
+      "version": 1,
+      "volumes": 7
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0007",
+      "plan_sha256": "4bed43815039a9f5a338deb8153fb1de50aa1ab885ddb99343f00cb7a33e644a",
+      "readback_verified": true,
+      "receipt_sha256": "2376524b46b5239cc828f9244fda82677ee3b5c4708cab872ad7cd766da059e3",
+      "series": "partial",
+      "version": 1,
+      "volumes": 6
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-supplement-part-0001",
+      "proof": "previous_verified_wenyon_readback",
+      "readback_verified": true,
+      "series": "initial_partial",
+      "version": 1,
+      "volumes": 1
+    },
+    {
+      "dataset": "pcb-delivery-20261124-v3-supplement-part-0002",
+      "proof": "previous_verified_wenyon_readback",
+      "readback_verified": true,
+      "series": "initial_complete",
+      "version": 1,
+      "volumes": 6
+    }
+  ],
+  "evidence": {
+    "gen87_difference_receipt_sha256": "537b356579087d4449a8b3f522e06b764fc81687213bbda796b1fbd50fc73d3a",
+    "retrospective_full_staging_sha256": {
+      "2125288191656206336": "03c0d5a95ac9f98db791110352b67e9288d60c98877d208e00dc603161d78480",
+      "2125333859640803328": "279dbe5d60c2bc7813af4ac6d1f59152cbd9ba0a3b43b599422925010effb517"
+    },
+    "retrospective_partial_staging_sha256": "e37f60481559278dcc21756377f079d3befc19d3ceb5be422ae88d29d330cad2"
+  },
+  "files": [
+    {
+      "bytes": 46931418,
+      "case": "c5ee3a23",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          3
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0001",
+      "designs": 3,
+      "path": "pcb-v3-retrospective-c5ee3a23-0001.tar.age",
+      "series": "full",
+      "sha256": "9b158c30981041da7122a8cd8bb414fc24a17923a1a487dc1ce10cc70a419177",
+      "trisol_receipt_sha256": "cd0f1e3b0590df7d4789a90f493246c7ab8da02ff1b1cd3d696ac3a951c1c59e",
+      "version": 1
+    },
+    {
+      "bytes": 16910650,
+      "case": "2a236aca",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          4
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0001",
+      "designs": 4,
+      "path": "pcb-v3-retrospective-2a236aca-0001.tar.age",
+      "series": "full",
+      "sha256": "282e9bea48a436eaf2355f881a5b7a3000d475dabcf7173ac026ef8a674d7c2e",
+      "trisol_receipt_sha256": "0460f28e6488eabc3f24d7705df5e4653bf20865f6b294bb36b9bfa594eb05c2",
+      "version": 1
+    },
+    {
+      "bytes": 31086282,
+      "case": "512f7b75",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          4
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0001",
+      "designs": 4,
+      "path": "pcb-v3-retrospective-512f7b75-0001.tar.age",
+      "series": "full",
+      "sha256": "093d6be2fe1930ca8d08b6863f0a14088d7f1d22a0082b2c55726ba1d8b67154",
+      "trisol_receipt_sha256": "79570023599e2c37498eb6cc464f0cf40d81304602c518f4b1b5fd111292f605",
+      "version": 1
+    },
+    {
+      "bytes": 599596234,
+      "case": "841b1c7e",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          74
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0001",
+      "designs": 74,
+      "path": "pcb-v3-retrospective-841b1c7e-0001.tar.age",
+      "series": "full",
+      "sha256": "c23989f010f170ab4b43685b276333ffb1a04289e0141955bb55b85624ddcb16",
+      "trisol_receipt_sha256": "649dd756fdfbb9561b40f4fed9424fabe32a47e87420e5ddd6b90b2b74395416",
+      "version": 1
+    },
+    {
+      "bytes": 394223866,
+      "case": "9fcc4525",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          522
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0002",
+      "designs": 522,
+      "path": "pcb-v3-retrospective-9fcc4525-0001.tar.age",
+      "series": "full",
+      "sha256": "7d7ebd556012be78cfa8e651885f40ffc2596cd13ac69557aaf7dd0431225453",
+      "trisol_receipt_sha256": "ca5537f9521a035d7a8cda648d5064595a241664644c6efa74662b385d11ee36",
+      "version": 1
+    },
+    {
+      "bytes": 458597978,
+      "case": "ae9656b8",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          448
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0002",
+      "designs": 448,
+      "path": "pcb-v3-retrospective-ae9656b8-0001.tar.age",
+      "series": "full",
+      "sha256": "6b90d658b82c54d5bba854adf95cdd4d327cd07ae9625bcdf750487c55b69b9c",
+      "trisol_receipt_sha256": "b7626ed56312f6769e09a67a37bf22ed9cc9cabadb428dd12da5af7ce2082ad1",
+      "version": 1
+    },
+    {
+      "bytes": 306916810,
+      "case": "ae9656b8",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          449,
+          561
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0002",
+      "designs": 113,
+      "path": "pcb-v3-retrospective-ae9656b8-0002.tar.age",
+      "series": "full",
+      "sha256": "a1c6deb9bf24bdb76cebfcb671edabed1d78b1fd208ac9e5e6b1a69c894d76ad",
+      "trisol_receipt_sha256": "5e6144d2ad0d52cb7f04a653ac36ea04638e834819c7d1a2feb408ddc4f53bc5",
+      "version": 1
+    },
+    {
+      "bytes": 423599370,
+      "case": "350e1340",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          179
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0002",
+      "designs": 179,
+      "path": "pcb-v3-retrospective-350e1340-0001.tar.age",
+      "series": "full",
+      "sha256": "8b619b51294bac367a8f2913d6dc39838b03614dde1dfd60954f9d680b5779fc",
+      "trisol_receipt_sha256": "659b4d96d6252d319418e33b41960219f8f8dd0c9678dc44a9be78336807f20a",
+      "version": 1
+    },
+    {
+      "bytes": 386941450,
+      "case": "350e1340",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          180,
+          283
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0002",
+      "designs": 104,
+      "path": "pcb-v3-retrospective-350e1340-0002.tar.age",
+      "series": "full",
+      "sha256": "c4634647aad26574ad8b2aa5468284cc562e7325805ac6228489e68c2554b31f",
+      "trisol_receipt_sha256": "5b313ef8c4060134ce94aeec3a3125a9c27599e4ebb129aa70a37488840907cb",
+      "version": 1
+    },
+    {
+      "bytes": 250880090,
+      "case": "350e1340",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          284,
+          433
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0002",
+      "designs": 150,
+      "path": "pcb-v3-retrospective-350e1340-0003.tar.age",
+      "series": "full",
+      "sha256": "57c88f4b8035f786876a354c24c56b55e1e2ad7f5a2af326e1adcea0adf4d254",
+      "trisol_receipt_sha256": "a2546c7748fc84b1a9808f08ee65e3463ed60c410765a6be09f67b30c27df7b9",
+      "version": 1
+    },
+    {
+      "bytes": 377835866,
+      "case": "5b2c381c",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          80
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0003",
+      "designs": 80,
+      "path": "pcb-v3-retrospective-5b2c381c-0001.tar.age",
+      "series": "full",
+      "sha256": "106efc41a1c9afe24ea34b4e909d40b703e52de3aa9bb951cd4e85a1e65e5aa1",
+      "trisol_receipt_sha256": "c8b71d52d753287842ab38716c2720d591731b51bece883d069ef68d4ca3976a",
+      "version": 1
+    },
+    {
+      "bytes": 384124762,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          81,
+          128
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0003",
+      "designs": 48,
+      "path": "pcb-v3-retrospective-5b2c381c-0002.tar.age",
+      "series": "full",
+      "sha256": "9614caa330d24e10b5607b13b2f0da09aec25077c05b046e78b0ba0c29a4c246",
+      "trisol_receipt_sha256": "7387f7849f2d60d9e7d557e3d00acd74544d2b082a0c9ceacc1787289ab7df11",
+      "version": 1
+    },
+    {
+      "bytes": 337890122,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          129,
+          160
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0003",
+      "designs": 32,
+      "path": "pcb-v3-retrospective-5b2c381c-0003.tar.age",
+      "series": "full",
+      "sha256": "92dbefee828f643ac9bc385f9ee57c3ee1b6ed3a8cb6c6ff5e3a225098fcbedf",
+      "trisol_receipt_sha256": "47506cfd43641886467a86d63d6eb99aa258f64b183a4ac843edd13682861daa",
+      "version": 1
+    },
+    {
+      "bytes": 346883034,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          161,
+          192
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0003",
+      "designs": 32,
+      "path": "pcb-v3-retrospective-5b2c381c-0004.tar.age",
+      "series": "full",
+      "sha256": "185096c5959dfa88937f250cd5b1da9040a13c268fc3e7d167ead454ab5f4f08",
+      "trisol_receipt_sha256": "bb86f7be99181d867671c61e9721cd24213380eabd93db005ffb05e3743a50e5",
+      "version": 1
+    },
+    {
+      "bytes": 370768554,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          193,
+          216
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0003",
+      "designs": 24,
+      "path": "pcb-v3-retrospective-5b2c381c-0005.tar.age",
+      "series": "full",
+      "sha256": "ec82ee299bb3bdb7bfd02f873c6063091e2464ed17da221a17047f03c41e15d6",
+      "trisol_receipt_sha256": "abc3c5301fd2ab3c43d089cfbd8581b8b12daa2f109489d8460e2276685ff221",
+      "version": 1
+    },
+    {
+      "bytes": 390157594,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          217,
+          240
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0004",
+      "designs": 24,
+      "path": "pcb-v3-retrospective-5b2c381c-0006.tar.age",
+      "series": "full",
+      "sha256": "973bab085d41b3abc9dc8e684fb5a75907aa370409e4e9fcf0bd88b9ef2ea34b",
+      "trisol_receipt_sha256": "fe25c82f25092c3fb55757eef10d4296c82587642215d7852e4c1bfb8086e7da",
+      "version": 1
+    },
+    {
+      "bytes": 283604874,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          241,
+          256
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0004",
+      "designs": 16,
+      "path": "pcb-v3-retrospective-5b2c381c-0007.tar.age",
+      "series": "full",
+      "sha256": "de3de25fdd3af3d0d9215fd2df8143dc167a989f650e0d5bf3f25a6cb5496c3c",
+      "trisol_receipt_sha256": "306256e3bca5f9db5fc3aaf006bf899d38834ba627e2f199cd9a50489decfa59",
+      "version": 1
+    },
+    {
+      "bytes": 321194842,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          257,
+          272
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0004",
+      "designs": 16,
+      "path": "pcb-v3-retrospective-5b2c381c-0008.tar.age",
+      "series": "full",
+      "sha256": "49a5421a582a1824f255033a4beae85e49ace4b4942be88846905c5627ca3001",
+      "trisol_receipt_sha256": "2f9fe73969abfd993404aa2d9ef890f536595dd0fedddb6c1c11f29cc2d1e524",
+      "version": 1
+    },
+    {
+      "bytes": 340133226,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          273,
+          288
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0004",
+      "designs": 16,
+      "path": "pcb-v3-retrospective-5b2c381c-0009.tar.age",
+      "series": "full",
+      "sha256": "0805c410418408db59708fb05e97c1e5baa88f31e71fc8d4226d0b0311d4aeba",
+      "trisol_receipt_sha256": "2c82a9117835c39cb6d70921f9578257e0d6f694cd194ede530ac6d4ab10b60b",
+      "version": 1
+    },
+    {
+      "bytes": 379802426,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          289,
+          304
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0004",
+      "designs": 16,
+      "path": "pcb-v3-retrospective-5b2c381c-0010.tar.age",
+      "series": "full",
+      "sha256": "e7c1c7a5febdba11a175221d458dd9da09b0c768a3c9107ac06816dda6d0c8e0",
+      "trisol_receipt_sha256": "91930e54f327885966a60f3edc089548794cfa80558157836377a44a7a8e67ed",
+      "version": 1
+    },
+    {
+      "bytes": 204440586,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          305,
+          312
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0005",
+      "designs": 8,
+      "path": "pcb-v3-retrospective-5b2c381c-0011.tar.age",
+      "series": "full",
+      "sha256": "135207985f380afd216e0b6eece217c74a33923c81417270abd96da66613e104",
+      "trisol_receipt_sha256": "eaecd60bacc8c45f873d278b63219eb1200a483299e9dad743607be8a9fec8d6",
+      "version": 1
+    },
+    {
+      "bytes": 204932234,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          313,
+          320
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0005",
+      "designs": 8,
+      "path": "pcb-v3-retrospective-5b2c381c-0012.tar.age",
+      "series": "full",
+      "sha256": "25ba7310b1fee9cc826bf9c59fb8050f89c525601bdd0960b7af70ef1b8bea87",
+      "trisol_receipt_sha256": "e404005a8bdb99afceeeca2f56544c2ebdf5e0da9ebc975dcbfb5a4a3fd5c424",
+      "version": 1
+    },
+    {
+      "bytes": 205075626,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          321,
+          328
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0005",
+      "designs": 8,
+      "path": "pcb-v3-retrospective-5b2c381c-0013.tar.age",
+      "series": "full",
+      "sha256": "cadc6e83116a3cdf5014e596541cf8ccff4087f065ae640acfaa58490aefa787",
+      "trisol_receipt_sha256": "055714aa9ebd1d4fdd6283ebf1c15638a614b2fc5be29970244bdb42ce3699c3",
+      "version": 1
+    },
+    {
+      "bytes": 205167802,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          329,
+          336
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0005",
+      "designs": 8,
+      "path": "pcb-v3-retrospective-5b2c381c-0014.tar.age",
+      "series": "full",
+      "sha256": "db9f97d4ece154d89b0830c6e85e86fa28631a439d2518688bf0f53d20076532",
+      "trisol_receipt_sha256": "ba8b45f131824aa470c8e08685225ed1e4fc559653c5fa2e1f673f0695e84fef",
+      "version": 1
+    },
+    {
+      "bytes": 205178042,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          337,
+          344
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0005",
+      "designs": 8,
+      "path": "pcb-v3-retrospective-5b2c381c-0015.tar.age",
+      "series": "full",
+      "sha256": "e83b3c62855681ae3d4d21cc89a021a5c73480aace75e5d3c85e66faf3dde1f5",
+      "trisol_receipt_sha256": "89156acf14c6eae6d9ff58a8fd985911465a2af8da04186ca69d01149c654202",
+      "version": 1
+    },
+    {
+      "bytes": 206120362,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          345,
+          352
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0006",
+      "designs": 8,
+      "path": "pcb-v3-retrospective-5b2c381c-0016.tar.age",
+      "series": "full",
+      "sha256": "5e7620791be606d54e7ac0999c8e4111afcf8417e3f11d1986c9aa76bdc5e5f7",
+      "trisol_receipt_sha256": "ae3006b130f8480b9422d515e0c18ed165a22a6362383643255a946317fe92d0",
+      "version": 1
+    },
+    {
+      "bytes": 207646490,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          353,
+          360
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0006",
+      "designs": 8,
+      "path": "pcb-v3-retrospective-5b2c381c-0017.tar.age",
+      "series": "full",
+      "sha256": "1f7e1b238df15c5319e42c84304e5a1d19405ca577b7a242d5dbe09ee4e1a270",
+      "trisol_receipt_sha256": "9691428ab3a85117199f1496569aaae780b13632e37b4df34c42a085b2bbcb7e",
+      "version": 1
+    },
+    {
+      "bytes": 220408650,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          361,
+          368
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0006",
+      "designs": 8,
+      "path": "pcb-v3-retrospective-5b2c381c-0018.tar.age",
+      "series": "full",
+      "sha256": "08c10ca953381d11b3335704b0a663d256564e8fad1bf6927fcfe747b3a68e59",
+      "trisol_receipt_sha256": "1749fcf010f4b3eb51d6c4d4625062bf56a3d82218bf843e25407ed8a2100c60",
+      "version": 1
+    },
+    {
+      "bytes": 341003850,
+      "case": "5b2c381c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          369,
+          380
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0006",
+      "designs": 12,
+      "path": "pcb-v3-retrospective-5b2c381c-0019.tar.age",
+      "series": "full",
+      "sha256": "0c802003caeb8d03b45f59229a24ea86230753953f6f487e2f2258b7e26aed37",
+      "trisol_receipt_sha256": "b6523fc0d951cb23a56ecd4775964036eef4c32d339ea238dbf43f6827f3f132",
+      "version": 1
+    },
+    {
+      "bytes": 564075242,
+      "case": "fb85cf7b",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          16
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0007",
+      "designs": 16,
+      "path": "pcb-v3-retrospective-fb85cf7b-0001.tar.age",
+      "series": "full",
+      "sha256": "f1ef49761cd3dc3d4a1ef46b0ba92015a52a10813c37eb2a742d5481c37aa9bd",
+      "trisol_receipt_sha256": "2810e097291bd58343e0178773191d7a5ed521aeae9459e853dcf0083aa6e619",
+      "version": 1
+    },
+    {
+      "bytes": 625765834,
+      "case": "fb85cf7b",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          17,
+          32
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0007",
+      "designs": 16,
+      "path": "pcb-v3-retrospective-fb85cf7b-0002.tar.age",
+      "series": "full",
+      "sha256": "a736552b2e48dac3862dac4d075c9eeb2a88fbd1ba9f21e7f0dc2e2d7b5ebbdd",
+      "trisol_receipt_sha256": "f964f5bcf23310c685ada02563f30627ac1dfd58f06ae5b7c5006e150d52b1a0",
+      "version": 1
+    },
+    {
+      "bytes": 683820314,
+      "case": "fb85cf7b",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          33,
+          48
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0007",
+      "designs": 16,
+      "path": "pcb-v3-retrospective-fb85cf7b-0003.tar.age",
+      "series": "full",
+      "sha256": "76ae40d41364b644198b8f73fe7452e647f594d307fc56cb53bd365674295da2",
+      "trisol_receipt_sha256": "cec72ca02986166b14e0a748dc8223121b1e6cad390791d1b080878d23dee510",
+      "version": 1
+    },
+    {
+      "bytes": 551733034,
+      "case": "fb85cf7b",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          49,
+          56
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0007",
+      "designs": 8,
+      "path": "pcb-v3-retrospective-fb85cf7b-0004.tar.age",
+      "series": "full",
+      "sha256": "e7eba8011698740615ecd387c6b25c0783da5406b0ca9ec91e81b16bda0bb114",
+      "trisol_receipt_sha256": "a8ec9969bf9da45111e790f389aa7b70015dcf660cda69b4e72d0c58ea01102b",
+      "version": 1
+    },
+    {
+      "bytes": 685735658,
+      "case": "fb85cf7b",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          57,
+          64
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0008",
+      "designs": 8,
+      "path": "pcb-v3-retrospective-fb85cf7b-0005.tar.age",
+      "series": "full",
+      "sha256": "ea62aecfc906a6eda3fa1c5aedc2702cb830e69ffd89fee864fdf50c61d49ed2",
+      "trisol_receipt_sha256": "ae341a3c71a2b08e157473c77db128af88be3b7fff3b3b9f5b9ba60be66e87e0",
+      "version": 1
+    },
+    {
+      "bytes": 686493610,
+      "case": "fb85cf7b",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          65,
+          72
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0008",
+      "designs": 8,
+      "path": "pcb-v3-retrospective-fb85cf7b-0006.tar.age",
+      "series": "full",
+      "sha256": "8b9bab6eb8b2f18768b53efa1848bfa48c096396554f58f14d370d22a1e980e3",
+      "trisol_receipt_sha256": "9a475e60a8f7f683f2c2a2188ad43251d3369429c238aa40e9afa5b043470ff0",
+      "version": 1
+    },
+    {
+      "bytes": 686708698,
+      "case": "fb85cf7b",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          73,
+          80
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0008",
+      "designs": 8,
+      "path": "pcb-v3-retrospective-fb85cf7b-0007.tar.age",
+      "series": "full",
+      "sha256": "ffe9b3a2af80667d43106fc0f3d661df66992e24ba0c3bdf4e88ef8599aefa5b",
+      "trisol_receipt_sha256": "ea975e29a3751fd5af69f2654479e02864ef7573b2a93398dc47b4eb29819b14",
+      "version": 1
+    },
+    {
+      "bytes": 429202010,
+      "case": "fb85cf7b",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          81,
+          85
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0008",
+      "designs": 5,
+      "path": "pcb-v3-retrospective-fb85cf7b-0008.tar.age",
+      "series": "full",
+      "sha256": "2ef90a0f061c5055bb6353fbec2344e7ec09963b119a35700803c95ff218fc6f",
+      "trisol_receipt_sha256": "bb23af1b8a1314d55a93264f34c0dd3aa058fb417aff807ac74488d856ba78f2",
+      "version": 1
+    },
+    {
+      "bytes": 706292362,
+      "case": "7a47de51",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          576
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0011",
+      "designs": 576,
+      "path": "pcb-v3-retrospective-7a47de51-0001.tar.age",
+      "series": "full",
+      "sha256": "06f02dd4c5b5e0f6b5fbd980e1287c2be487a1e3c8e48d00ec3247074c99b62e",
+      "trisol_receipt_sha256": "f83e8a76f7ac6c09fd587bdafd37ce2fd2fecf65e3c5ae41c5470e1ec665cf87",
+      "version": 1
+    },
+    {
+      "bytes": 679610650,
+      "case": "7a47de51",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          577,
+          960
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0011",
+      "designs": 384,
+      "path": "pcb-v3-retrospective-7a47de51-0002.tar.age",
+      "series": "full",
+      "sha256": "6ef3dc356209420a8cde02cd596550ce2447d46a59ab7dbe3a570f8a81508975",
+      "trisol_receipt_sha256": "6c7ffa50f681a19fd2ab7b820ec7630473163f732f5d27e7725531c7b46b5458",
+      "version": 1
+    },
+    {
+      "bytes": 130028826,
+      "case": "7a47de51",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          961,
+          1007
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0011",
+      "designs": 47,
+      "path": "pcb-v3-retrospective-7a47de51-0003.tar.age",
+      "series": "full",
+      "sha256": "90b452e11551a5f977e319b2fce95d0e087432c1af68e844635fdb238cd65f47",
+      "trisol_receipt_sha256": "9e25205ad19789ecc4a81e63ff4e08b477f4f56ad498b760de2a5a756a2efd15",
+      "version": 1
+    },
+    {
+      "bytes": 715643770,
+      "case": "1451ace7",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          448
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0021",
+      "designs": 448,
+      "path": "pcb-v3-retrospective-1451ace7-0001.tar.age",
+      "series": "full",
+      "sha256": "fcec05d1608b4ed4c2300f3fe67b4248a92b28f18a294585978e742d8abfde5a",
+      "trisol_receipt_sha256": "9379a21d4a28d8c8f04890b619e3183ad3883b4e641bc6f8e1e7ab2f206eb7c6",
+      "version": 1
+    },
+    {
+      "bytes": 564228890,
+      "case": "1451ace7",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          449,
+          570
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0021",
+      "designs": 122,
+      "path": "pcb-v3-retrospective-1451ace7-0002.tar.age",
+      "series": "full",
+      "sha256": "1c15db4e5627d02bc77c956e16aa9dddee9e1cfd4b913b80c08adfaea886c4a5",
+      "trisol_receipt_sha256": "f77fa4866903322bf91f330e31f6cb338970898aa8b8e0816ac8bbb1a371ea9d",
+      "version": 1
+    },
+    {
+      "bytes": 676138442,
+      "case": "7e6b3df1",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          576
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0031",
+      "designs": 576,
+      "path": "pcb-v3-retrospective-7e6b3df1-0001.tar.age",
+      "series": "full",
+      "sha256": "8972022ec00ce3bb9bde7be3712627a3e1785a2e97523aec43dd3d31b521f675",
+      "trisol_receipt_sha256": "407a5354c99abe3e103e9d45b9f47369ee75f61b121db2a6fabe0df2505e69a3",
+      "version": 1
+    },
+    {
+      "bytes": 675738986,
+      "case": "7e6b3df1",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          577,
+          808
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0031",
+      "designs": 232,
+      "path": "pcb-v3-retrospective-7e6b3df1-0002.tar.age",
+      "series": "full",
+      "sha256": "a1e42e760078ebb2236559769c2793a07c7ecd8c94394b03db14d8aec50e5faa",
+      "trisol_receipt_sha256": "7fb12c4dd63c1e2f5db3d5147e90ea6bc18cda1c9a96e51b1f3ce55043b1f0fd",
+      "version": 1
+    },
+    {
+      "bytes": 683769098,
+      "case": "28c1935c",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          448
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0041",
+      "designs": 448,
+      "path": "pcb-v3-retrospective-28c1935c-0001.tar.age",
+      "series": "full",
+      "sha256": "2fe55c8a533c22e16c7def00f2dc42550fbdf102c517ba551b58982ca5ed4b27",
+      "trisol_receipt_sha256": "a238b55eec1b4fec5cba484bab56db82d771d3d19090728bdd8961bcfe8fec89",
+      "version": 1
+    },
+    {
+      "bytes": 709682634,
+      "case": "28c1935c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          449,
+          704
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0041",
+      "designs": 256,
+      "path": "pcb-v3-retrospective-28c1935c-0002.tar.age",
+      "series": "full",
+      "sha256": "1c2c686cd2cf647f4924f141ed81e641abea9acd0993ac38032fcb756849516d",
+      "trisol_receipt_sha256": "df9180304dea21d9390220f5bdb2e6921e10a233950fbaeaf33ad9af46dfb9fc",
+      "version": 1
+    },
+    {
+      "bytes": 674100186,
+      "case": "28c1935c",
+      "complete_gifs": 0,
+      "covered_ordinal_spans": [
+        [
+          705,
+          811
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-full-retro-part-0041",
+      "designs": 107,
+      "path": "pcb-v3-retrospective-28c1935c-0003.tar.age",
+      "series": "full",
+      "sha256": "91c2f79f29f2479c48234767a2cd64861321876435dd100f6e651905c8d67f0e",
+      "trisol_receipt_sha256": "a173ee3a115d7df8c788d6dcda9bc77305642fa8206a6767222083cd54dece41",
+      "version": 1
+    },
+    {
+      "bytes": 1062096330,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0001",
+      "path": "v3-supplement-gen87-000001.tar.age",
+      "series": "gen87",
+      "sha256": "0d3457cfc2ea993646df4a0871df0c3dbfa29fae6428a95d5b6e21de93436dca",
+      "version": 1
+    },
+    {
+      "bytes": 2146070346,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0002",
+      "path": "v3-supplement-gen87-000002.tar.age",
+      "series": "gen87",
+      "sha256": "0b897157aadd7a217e3fd568bdf83fd5b142072b41ccc94ef1dd125b1b9717b4",
+      "version": 1
+    },
+    {
+      "bytes": 2136841850,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0002",
+      "path": "v3-supplement-gen87-000003.tar.age",
+      "series": "gen87",
+      "sha256": "ad4ba0356fea92bc5c2c2e9a033d43311aa25a421467a2028ae281df3e0b5a7c",
+      "version": 1
+    },
+    {
+      "bytes": 2142229402,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0002",
+      "path": "v3-supplement-gen87-000004.tar.age",
+      "series": "gen87",
+      "sha256": "319426f2c7b5532539fdb10fa486a0f9752805d07a00c0531e75e80547eab819",
+      "version": 1
+    },
+    {
+      "bytes": 2135336202,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0002",
+      "path": "v3-supplement-gen87-000005.tar.age",
+      "series": "gen87",
+      "sha256": "135c477f605cecc4b4b3c3c50c4b67a648aad457f115c144b9d089445c4eef6a",
+      "version": 1
+    },
+    {
+      "bytes": 2144062810,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0003",
+      "path": "v3-supplement-gen87-000006.tar.age",
+      "series": "gen87",
+      "sha256": "203d54bf6302e5059d9feb576370163f9ab0a522296e5d3ad027b519ebf85380",
+      "version": 1
+    },
+    {
+      "bytes": 2146019130,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0003",
+      "path": "v3-supplement-gen87-000007.tar.age",
+      "series": "gen87",
+      "sha256": "0aa0083a67f97ace53ad033c97aec1745f9807e6de38efd4187afd77905645aa",
+      "version": 1
+    },
+    {
+      "bytes": 2141082250,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0003",
+      "path": "v3-supplement-gen87-000008.tar.age",
+      "series": "gen87",
+      "sha256": "0a6b2140792ce36e9fd6bb86ac02ad4109651e594788e4a5a0e29702fd5e71d6",
+      "version": 1
+    },
+    {
+      "bytes": 2141133466,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0003",
+      "path": "v3-supplement-gen87-000009.tar.age",
+      "series": "gen87",
+      "sha256": "fe4651d1b3c802d930d5354a47f83a3cbe6a0c351bd6d3dfe1635df910fb878f",
+      "version": 1
+    },
+    {
+      "bytes": 2140068234,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0004",
+      "path": "v3-supplement-gen87-000010.tar.age",
+      "series": "gen87",
+      "sha256": "ff21b066b02173b83f493e9ea938a7cdbc25bf281601578b21c59c9d4d021914",
+      "version": 1
+    },
+    {
+      "bytes": 2121017194,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0004",
+      "path": "v3-supplement-gen87-000011.tar.age",
+      "series": "gen87",
+      "sha256": "a38a699b60b2209722011299159881e7c1e67b7fbebcacf1f4772f95a884f373",
+      "version": 1
+    },
+    {
+      "bytes": 2145414826,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0004",
+      "path": "v3-supplement-gen87-000012.tar.age",
+      "series": "gen87",
+      "sha256": "dd7da88b331e123aa9069d71d571926b4f16fbe6e4d640fa8727fa288f1841c3",
+      "version": 1
+    },
+    {
+      "bytes": 2146541498,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0004",
+      "path": "v3-supplement-gen87-000013.tar.age",
+      "series": "gen87",
+      "sha256": "64f56623e94e172ad6052ed0e2bf56bd59a4b423a108e38fae7ebd0dd2f8c641",
+      "version": 1
+    },
+    {
+      "bytes": 2135244026,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0005",
+      "path": "v3-supplement-gen87-000014.tar.age",
+      "series": "gen87",
+      "sha256": "12c137752d984195dc414242cf2caf8c8349bc735796c011c6c99cfb0345569f",
+      "version": 1
+    },
+    {
+      "bytes": 2144574938,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0005",
+      "path": "v3-supplement-gen87-000015.tar.age",
+      "series": "gen87",
+      "sha256": "9e009d00c2cb99747795dac6775224e4124925fe9c199bfacb2b82cc08bc87d0",
+      "version": 1
+    },
+    {
+      "bytes": 2143673594,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0005",
+      "path": "v3-supplement-gen87-000016.tar.age",
+      "series": "gen87",
+      "sha256": "43429a33c9569e5bec3fe86d6a3d238530dc878592be6cb91b684b693b43d9c0",
+      "version": 1
+    },
+    {
+      "bytes": 2116571946,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0005",
+      "path": "v3-supplement-gen87-000017.tar.age",
+      "series": "gen87",
+      "sha256": "a701b1651b75c886f58fba246bb4bf59e6e90508c34f3cbfda94873a5809f05e",
+      "version": 1
+    },
+    {
+      "bytes": 2139064474,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0006",
+      "path": "v3-supplement-gen87-000018.tar.age",
+      "series": "gen87",
+      "sha256": "7f3c16235caaab8f2fb9856b6610d5d7a59fb5b9ddf617951046c6ca7f72ceb5",
+      "version": 1
+    },
+    {
+      "bytes": 2145670890,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0006",
+      "path": "v3-supplement-gen87-000019.tar.age",
+      "series": "gen87",
+      "sha256": "c5e8c97ec23734119f3cc1a35c8d99a987130494e7cb81be5c115399c14f6692",
+      "version": 1
+    },
+    {
+      "bytes": 2142198682,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0006",
+      "path": "v3-supplement-gen87-000020.tar.age",
+      "series": "gen87",
+      "sha256": "a8d8c150379c9d3ccda052701e26be26e3c71acd5eab52772aff8cbafefc873e",
+      "version": 1
+    },
+    {
+      "bytes": 2109842618,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0006",
+      "path": "v3-supplement-gen87-000021.tar.age",
+      "series": "gen87",
+      "sha256": "2410bec83a519693ba17cdbb79e4f33d59c119ce20296ad8d1120d5fc5bd4127",
+      "version": 1
+    },
+    {
+      "bytes": 2142485466,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0007",
+      "path": "v3-supplement-gen87-000022.tar.age",
+      "series": "gen87",
+      "sha256": "4910c53df4b6dd77ef783c06d6aea2a2ccbd6f223ad3c3c3e7f526857d8bcdcf",
+      "version": 1
+    },
+    {
+      "bytes": 2142751770,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0007",
+      "path": "v3-supplement-gen87-000023.tar.age",
+      "series": "gen87",
+      "sha256": "a91d4008123c6a54aecf5d6fb3f5e0013576e34a197672ab0cc57e1b8944d784",
+      "version": 1
+    },
+    {
+      "bytes": 2142854202,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0007",
+      "path": "v3-supplement-gen87-000024.tar.age",
+      "series": "gen87",
+      "sha256": "1c6044e1f71a5862455b07b28b67f9a854ed74f6764749eb21d7ec296c1e4d65",
+      "version": 1
+    },
+    {
+      "bytes": 2145773306,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0007",
+      "path": "v3-supplement-gen87-000025.tar.age",
+      "series": "gen87",
+      "sha256": "6fe677dd36259345b6571c63ca5670e0888f14e6007597a7070d5cb3417a0c69",
+      "version": 1
+    },
+    {
+      "bytes": 2132427338,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0008",
+      "path": "v3-supplement-gen87-000026.tar.age",
+      "series": "gen87",
+      "sha256": "f6554b5e2652d2de2e22f6e72a4c32ef3d255da42946c43cc2c8743a24c76946",
+      "version": 1
+    },
+    {
+      "bytes": 2128463482,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0008",
+      "path": "v3-supplement-gen87-000027.tar.age",
+      "series": "gen87",
+      "sha256": "f5db34ba50e0b21d6306fdbe0e0850ba2ccf0b9c5fba78d7737833ce20482588",
+      "version": 1
+    },
+    {
+      "bytes": 2146531258,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0008",
+      "path": "v3-supplement-gen87-000028.tar.age",
+      "series": "gen87",
+      "sha256": "78e8c8170d119065f7933a1c175d5b1c2c9ea435ef725f69bb73c50f0b48a29a",
+      "version": 1
+    },
+    {
+      "bytes": 2139638058,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0008",
+      "path": "v3-supplement-gen87-000029.tar.age",
+      "series": "gen87",
+      "sha256": "af4499474843a5e1d00a177799a69c2753ec9bba3926ae248ff85b481abaa8e5",
+      "version": 1
+    },
+    {
+      "bytes": 423302330,
+      "dataset": "pcb-delivery-20261124-v3-gen87-delta-part-0009",
+      "path": "v3-supplement-gen87-000030.tar.age",
+      "series": "gen87",
+      "sha256": "3fa2a2c9e80fd1d4a0e05e5699149c3813b59027dfe3b888cae6f7a04797c943",
+      "version": 1
+    },
+    {
+      "bytes": 300832762,
+      "cases": [
+        {
+          "case": "21a7ca73",
+          "covered_ordinal_spans": [
+            [
+              1,
+              31
+            ]
+          ],
+          "designs": 31,
+          "frames": 0,
+          "official_revisions": 63,
+          "source_prefix_receipt_sha256": "073210cfbad0f61d292cf43ec4189d1008506cdacefdad1a9a6dfd798c6efbe4"
+        },
+        {
+          "case": "4a4a460d",
+          "covered_ordinal_spans": [
+            [
+              1,
+              97
+            ]
+          ],
+          "designs": 97,
+          "frames": 0,
+          "official_revisions": 117,
+          "source_prefix_receipt_sha256": "5bb4dff6555ac3ad7362cda80ca827b290c13a59eacebb8d9a84176a65382ceb"
+        },
+        {
+          "case": "b8c88616",
+          "covered_ordinal_spans": [
+            [
+              1,
+              75
+            ]
+          ],
+          "designs": 75,
+          "frames": 0,
+          "official_revisions": 335,
+          "source_prefix_receipt_sha256": "62bff12b522435759ad9bc85f7a3337a946e3a7600c4f482db04a57f6b173253"
+        },
+        {
+          "case": "34324a4d",
+          "covered_ordinal_spans": [
+            [
+              1,
+              83
+            ]
+          ],
+          "designs": 83,
+          "frames": 0,
+          "official_revisions": 92,
+          "source_prefix_receipt_sha256": "25009c32a7adeda2b8c6b5c096f1d5d3b9d79992316decd4440da81184d2e856"
+        },
+        {
+          "case": "1706d73c",
+          "covered_ordinal_spans": [
+            [
+              1,
+              83
+            ]
+          ],
+          "designs": 83,
+          "frames": 0,
+          "official_revisions": 115,
+          "source_prefix_receipt_sha256": "4341117466a09aaaec3716935bc0f72f4bf68cc72676d7f5c432b94e0dfb4527"
+        },
+        {
+          "case": "27b42991",
+          "covered_ordinal_spans": [
+            [
+              1,
+              4
+            ]
+          ],
+          "designs": 4,
+          "frames": 0,
+          "official_revisions": 74,
+          "source_prefix_receipt_sha256": "ebf4c14695a37622f1687179c8299205d92bf62434e32c4e6c1c598d3471de47"
+        },
+        {
+          "case": "72a141c2",
+          "covered_ordinal_spans": [
+            [
+              1,
+              5
+            ]
+          ],
+          "designs": 5,
+          "frames": 0,
+          "official_revisions": 95,
+          "source_prefix_receipt_sha256": "481f0beeea9b03d0c0b500efa1870287be32353195b126633be2b97b7d05e02c"
+        },
+        {
+          "case": "6450117b",
+          "covered_ordinal_spans": [
+            [
+              1,
+              18
+            ]
+          ],
+          "designs": 18,
+          "frames": 0,
+          "official_revisions": 66,
+          "source_prefix_receipt_sha256": "f5d95ce1c2f6566f0a0e3e5974d72fc2f750719d8abb02a60c385df0745da19f"
+        },
+        {
+          "case": "04436132",
+          "covered_ordinal_spans": [
+            [
+              1,
+              18
+            ]
+          ],
+          "designs": 18,
+          "frames": 0,
+          "official_revisions": 92,
+          "source_prefix_receipt_sha256": "686f9d3c68873fc804e25501313ca0d2d6ec89f07b4fbec9eebbbb6af19bdf17"
+        },
+        {
+          "case": "68bb0020",
+          "covered_ordinal_spans": [
+            [
+              1,
+              32
+            ]
+          ],
+          "designs": 32,
+          "frames": 0,
+          "official_revisions": 90,
+          "source_prefix_receipt_sha256": "0494d549cee33f183466d7c9d45ccac082d90b23d22b0ab24a0075bd25641ea6"
+        },
+        {
+          "case": "f948665f",
+          "covered_ordinal_spans": [
+            [
+              1,
+              1
+            ]
+          ],
+          "designs": 1,
+          "frames": 0,
+          "official_revisions": 7,
+          "source_prefix_receipt_sha256": "275b2cd70366b95e04696a7657bf2961892724a13a3dff6a450f01a1293d068a"
+        },
+        {
+          "case": "9a8abb8c",
+          "covered_ordinal_spans": [
+            [
+              1,
+              1
+            ]
+          ],
+          "designs": 1,
+          "frames": 0,
+          "official_revisions": 22,
+          "source_prefix_receipt_sha256": "577957a4eed1e5834c3a01e074e96e0923612491e2e50e85fe0c03bd85fbcb54"
+        },
+        {
+          "case": "e1bbff00",
+          "covered_ordinal_spans": [
+            [
+              1,
+              1
+            ]
+          ],
+          "designs": 1,
+          "frames": 0,
+          "official_revisions": 2,
+          "source_prefix_receipt_sha256": "a45e52d1b825eaeab5f173d154bfbf68d5f9653302a1d3e200945047269dfd7e"
+        },
+        {
+          "case": "6aafb17e",
+          "covered_ordinal_spans": [
+            [
+              1,
+              1
+            ]
+          ],
+          "designs": 1,
+          "frames": 0,
+          "official_revisions": 9,
+          "source_prefix_receipt_sha256": "e9916ebad4e69b66418138b83b76782df130b8daedb860e4e45e3740e1005b3b"
+        },
+        {
+          "case": "518f62d1",
+          "covered_ordinal_spans": [
+            [
+              1,
+              6
+            ]
+          ],
+          "designs": 6,
+          "frames": 0,
+          "official_revisions": 11,
+          "source_prefix_receipt_sha256": "bb10d7236d0142e5d785318ff0403fc8afb5df3d2fdcf97eed480100b5f61e16"
+        },
+        {
+          "case": "52ca9672",
+          "covered_ordinal_spans": [
+            [
+              1,
+              11
+            ]
+          ],
+          "designs": 11,
+          "frames": 0,
+          "official_revisions": 41,
+          "source_prefix_receipt_sha256": "96b4b0b4bbf846c66495ca09ae5cea15bd8650d22cc62fe946ac31a3292fe3c9"
+        },
+        {
+          "case": "1f78edef",
+          "covered_ordinal_spans": [
+            [
+              1,
+              22
+            ]
+          ],
+          "designs": 22,
+          "frames": 0,
+          "official_revisions": 45,
+          "source_prefix_receipt_sha256": "92f9dae568f3e852fe95563a2380df186bbd02f65d4f580e4bb2c83978e603c7"
+        },
+        {
+          "case": "e06f1c69",
+          "covered_ordinal_spans": [
+            [
+              1,
+              1
+            ]
+          ],
+          "designs": 1,
+          "frames": 0,
+          "official_revisions": 4,
+          "source_prefix_receipt_sha256": "64f31e3475aa9f02469850fe6a73bc506d2bc68f5e2b567014b57d14e406b6b4"
+        },
+        {
+          "case": "eb06d18d",
+          "covered_ordinal_spans": [
+            [
+              1,
+              1
+            ]
+          ],
+          "designs": 1,
+          "frames": 0,
+          "official_revisions": 3,
+          "source_prefix_receipt_sha256": "26c134e234ca42df990b4a3abfecd35eb1a3d68e95091fe347681ce7f174bee9"
+        },
+        {
+          "case": "d0c8e7c0",
+          "covered_ordinal_spans": [
+            [
+              1,
+              1
+            ]
+          ],
+          "designs": 1,
+          "frames": 0,
+          "official_revisions": 79,
+          "source_prefix_receipt_sha256": "1e2649988cd1fa26bd70c87b5434d9fbdb78c116afea02b990f51bf3d710310b"
+        },
+        {
+          "case": "bfa9a7a9",
+          "covered_ordinal_spans": [
+            [
+              1,
+              1
+            ]
+          ],
+          "designs": 1,
+          "frames": 0,
+          "official_revisions": 15,
+          "source_prefix_receipt_sha256": "fc5ae80fd06188b6f275802aaa0adf4c8b42b6f277666663a14f3ca7b0edd674"
+        },
+        {
+          "case": "3f4e9401",
+          "covered_ordinal_spans": [
+            [
+              1,
+              11
+            ]
+          ],
+          "designs": 11,
+          "frames": 0,
+          "official_revisions": 16,
+          "source_prefix_receipt_sha256": "4276c5e93a71fad59866f88b0b9dafa2b6e09fc08129c34c91ab88d9f9b34d92"
+        },
+        {
+          "case": "5ade9780",
+          "covered_ordinal_spans": [
+            [
+              1,
+              1
+            ]
+          ],
+          "designs": 1,
+          "frames": 0,
+          "official_revisions": 2,
+          "source_prefix_receipt_sha256": "0d81624dff0b88f2e9e6974521b11f6edb9865b674b6d00be7dbfb88d05b3e31"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0001",
+      "designs": 505,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000001.tar.age",
+      "series": "partial",
+      "sha256": "bcaeda551b343708f32326178a54e60528333a5608dab7dd8f8ec69525dcc271",
+      "trisol_receipt_sha256": "05c1e41db37ddef9bcc1c5402cb1b1ee81a2707cfc630ef8e1dc4b5a00fbfe19",
+      "version": 1
+    },
+    {
+      "bytes": 696346890,
+      "cases": [
+        {
+          "case": "bc43fcef",
+          "covered_ordinal_spans": [
+            [
+              1,
+              313
+            ]
+          ],
+          "designs": 313,
+          "frames": 313,
+          "official_revisions": 341,
+          "source_prefix_receipt_sha256": "7a524c754b266da7d3b23ce289357b30ca6b833ba13b4cd265e00cda69b0e201"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0002",
+      "designs": 313,
+      "partial_frames": 313,
+      "partial_gifs": 1,
+      "path": "pcb-v3-retrospective-partial-000002.tar.age",
+      "series": "partial",
+      "sha256": "5dbd4372e7e897b1ab570370ee408c5d5cf061d332e7fbe05eae6d75781df8af",
+      "trisol_receipt_sha256": "79582ee5cd8a889d77cd1988b5cb900a3a1cf12bd9229a1c6fb4175f2e107729",
+      "version": 1
+    },
+    {
+      "bytes": 550872666,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              2068,
+              2115
+            ]
+          ],
+          "designs": 48,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "e054cae889b2ca68cb890e8747762b612f8495e217a05bc975c24c0360d456c4"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0002",
+      "designs": 48,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000003.tar.age",
+      "series": "partial",
+      "sha256": "cf8eaa0a131fcee40ae0de50e2db5e028e6dc0570595e626d97fa3cceb700b29",
+      "trisol_receipt_sha256": "21bced6db7f402e9591a542a5ce96bc9b6f0544d1cb61e5c5dab7a22f21b7ab9",
+      "version": 1
+    },
+    {
+      "bytes": 567516730,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              2116,
+              2163
+            ]
+          ],
+          "designs": 48,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "e054cae889b2ca68cb890e8747762b612f8495e217a05bc975c24c0360d456c4"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0003",
+      "designs": 48,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000004.tar.age",
+      "series": "partial",
+      "sha256": "d7be3207612d11c0aeb627763db5b6b77b6f77b52b0a21921ad11ed852e2b64f",
+      "trisol_receipt_sha256": "3f2e3bbe43aa6d2cd5c4caca4870b7f2c6a81422f595a91b793feb3e0b698640",
+      "version": 1
+    },
+    {
+      "bytes": 585256746,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              2164,
+              2211
+            ]
+          ],
+          "designs": 48,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "e054cae889b2ca68cb890e8747762b612f8495e217a05bc975c24c0360d456c4"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0003",
+      "designs": 48,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000005.tar.age",
+      "series": "partial",
+      "sha256": "7b951891d960502d0f2aee6666a4f03156ec15560b180a00e6497a57581ba7fc",
+      "trisol_receipt_sha256": "c599c9b51f59bf9378332551f260b65a06ab22b7bfe6e306e04eba584499f853",
+      "version": 1
+    },
+    {
+      "bytes": 601900810,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              2212,
+              2259
+            ]
+          ],
+          "designs": 48,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "e054cae889b2ca68cb890e8747762b612f8495e217a05bc975c24c0360d456c4"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0003",
+      "designs": 48,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000006.tar.age",
+      "series": "partial",
+      "sha256": "9187669055ab5b0b6019517720b5504fe32c5bcf1de50141440240d943a238ef",
+      "trisol_receipt_sha256": "17fe93e4e79da02740715bbcf7eff63a530943692d1e2bdcc379bed3f34bfd14",
+      "version": 1
+    },
+    {
+      "bytes": 560326490,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              2260,
+              2303
+            ]
+          ],
+          "designs": 44,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "e054cae889b2ca68cb890e8747762b612f8495e217a05bc975c24c0360d456c4"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0003",
+      "designs": 44,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000007.tar.age",
+      "series": "partial",
+      "sha256": "b41647e4b94c1e4200068454aa42ef7c7b3fa07d2681be513bf1edac9bd427f5",
+      "trisol_receipt_sha256": "8549ac12835c956538b15ce4abcff74952d72687d89a46eac545776a5f154559",
+      "version": 1
+    },
+    {
+      "bytes": 300320634,
+      "cases": [
+        {
+          "case": "43c475fd",
+          "covered_ordinal_spans": [
+            [
+              1,
+              128
+            ]
+          ],
+          "designs": 128,
+          "frames": 0,
+          "official_revisions": 602,
+          "source_prefix_receipt_sha256": "5cc2f2386b543bace9aae376ec35e5bb06f65dbe7e062f0735a57fcc252fd6cd"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0004",
+      "designs": 128,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000009.tar.age",
+      "series": "partial",
+      "sha256": "7447a6e6b9893fa2504340781d2bd42252ced9f1f403eac0e512a0cbf2fb6724",
+      "trisol_receipt_sha256": "04ee28da4120869a4c41d59dff7005f395ded77652a615266f62c7171017f6bd",
+      "version": 1
+    },
+    {
+      "bytes": 360587498,
+      "cases": [
+        {
+          "case": "43c475fd",
+          "covered_ordinal_spans": [
+            [
+              129,
+              256
+            ]
+          ],
+          "designs": 128,
+          "frames": 0,
+          "official_revisions": 602,
+          "source_prefix_receipt_sha256": "5cc2f2386b543bace9aae376ec35e5bb06f65dbe7e062f0735a57fcc252fd6cd"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0004",
+      "designs": 128,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000010.tar.age",
+      "series": "partial",
+      "sha256": "56df6076903fb320f727efd7ae82725f68de7ccfcddacbc77cb79436b2fde304",
+      "trisol_receipt_sha256": "0849116117af2a6a27727f6a76a030e5b6c7cfce0a4b71035bbdd4a38ffd3ab6",
+      "version": 1
+    },
+    {
+      "bytes": 496587418,
+      "cases": [
+        {
+          "case": "43c475fd",
+          "covered_ordinal_spans": [
+            [
+              257,
+              384
+            ]
+          ],
+          "designs": 128,
+          "frames": 0,
+          "official_revisions": 602,
+          "source_prefix_receipt_sha256": "5cc2f2386b543bace9aae376ec35e5bb06f65dbe7e062f0735a57fcc252fd6cd"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0004",
+      "designs": 128,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000011.tar.age",
+      "series": "partial",
+      "sha256": "4d3e0d0f06827b9100cd10d7275cb2e62b51e7bec57240c3bf6c9ffb202882b5",
+      "trisol_receipt_sha256": "6753295733afb95c7f8884b13e5df3b6a8a0c0b50d2386273bf23d68802eb61a",
+      "version": 1
+    },
+    {
+      "bytes": 588032458,
+      "cases": [
+        {
+          "case": "43c475fd",
+          "covered_ordinal_spans": [
+            [
+              385,
+              501
+            ]
+          ],
+          "designs": 117,
+          "frames": 0,
+          "official_revisions": 602,
+          "source_prefix_receipt_sha256": "5cc2f2386b543bace9aae376ec35e5bb06f65dbe7e062f0735a57fcc252fd6cd"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0004",
+      "designs": 117,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000012.tar.age",
+      "series": "partial",
+      "sha256": "a13cfac6870707be727efa237195602aed21b8cedca290171857fc80e1d8b0a7",
+      "trisol_receipt_sha256": "dd4d8a611ec1ce58bb507d56c52b7242b55a341a2c2c6d9b644f8b9159b0ccab",
+      "version": 1
+    },
+    {
+      "bytes": 43264602,
+      "cases": [
+        {
+          "case": "43c475fd",
+          "covered_ordinal_spans": [
+            [
+              1,
+              501
+            ]
+          ],
+          "designs": 0,
+          "frames": 501,
+          "official_revisions": 602,
+          "source_prefix_receipt_sha256": "5cc2f2386b543bace9aae376ec35e5bb06f65dbe7e062f0735a57fcc252fd6cd"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0004",
+      "designs": 0,
+      "partial_frames": 501,
+      "partial_gifs": 1,
+      "path": "pcb-v3-retrospective-partial-000013.tar.age",
+      "series": "partial",
+      "sha256": "f6d0bba4e9053d3776a7b191e4b2c0aa41f84704329e6a5b87ecdbd2782a0a36",
+      "trisol_receipt_sha256": "8c27c0a53b7ef96b1fbff14b7833c262ac74177c9ff25c927de368f7eedfc5f6",
+      "version": 1
+    },
+    {
+      "bytes": 26016234,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              2068,
+              2303
+            ]
+          ],
+          "designs": 0,
+          "frames": 236,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "e054cae889b2ca68cb890e8747762b612f8495e217a05bc975c24c0360d456c4"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0005",
+      "designs": 0,
+      "partial_frames": 236,
+      "partial_gifs": 1,
+      "path": "pcb-v3-retrospective-partial-000008.tar.age",
+      "series": "partial",
+      "sha256": "dfa1b9cf5533315d396fdf870f72fb6c087c534bcf7e5af5a91842e1d97eae52",
+      "trisol_receipt_sha256": "b4235185e62576728b8c8826382c61c72d60170575da6d59d54d6b38390d6f2a",
+      "version": 1
+    },
+    {
+      "bytes": 228756282,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              1,
+              2067
+            ]
+          ],
+          "designs": 0,
+          "frames": 2067,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "539e0e6fdeb82136a1dec7ed492e4d2f4b70e222b5ad8271acb08312cf236a2f"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0005",
+      "designs": 0,
+      "partial_frames": 2067,
+      "partial_gifs": 1,
+      "path": "pcb-v3-retrospective-partial-000014.tar.age",
+      "series": "partial",
+      "sha256": "6e04d21f6f98db4b4347c08408cadc0ae2d3db3140265d59bf9efdfe773bf3ae",
+      "trisol_receipt_sha256": "8fed6c3b5d6191dbe68947659fae73c9dd53b0272761ea05931b1989adb894a7",
+      "version": 1
+    },
+    {
+      "bytes": 712888538,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              1,
+              374
+            ]
+          ],
+          "designs": 374,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "8f295e2f0fdf3364ef6c1cb84d09fa8482bdca87398dc26840f838c16c956d46"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0006",
+      "designs": 374,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000015.tar.age",
+      "series": "partial",
+      "sha256": "1c244d46085cd9dff1fdf17fe9ac520e8a5a49af331cd2d071b3f447b2a0801a",
+      "trisol_receipt_sha256": "652de02876506b0300a09214b25c470f40703a10cca9d96592178e796ac096a8",
+      "version": 1
+    },
+    {
+      "bytes": 712355930,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              375,
+              684
+            ]
+          ],
+          "designs": 310,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "8f295e2f0fdf3364ef6c1cb84d09fa8482bdca87398dc26840f838c16c956d46"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0006",
+      "designs": 310,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000016.tar.age",
+      "series": "partial",
+      "sha256": "8fd1aa7cc3f2780694999f372415c9396555fcce16e77a03643c3826d4c79770",
+      "trisol_receipt_sha256": "14bbeb71f808f1057db5dd6e24d0c664611080c0c346e0807ee7d8d0cf1253cb",
+      "version": 1
+    },
+    {
+      "bytes": 711188282,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              685,
+              960
+            ]
+          ],
+          "designs": 276,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "8f295e2f0fdf3364ef6c1cb84d09fa8482bdca87398dc26840f838c16c956d46"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0006",
+      "designs": 276,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000017.tar.age",
+      "series": "partial",
+      "sha256": "5c1fe5ddc0fe28aac6e7ec4fb5d3ba96eac58b9710acafae9afb3f157e7f677c",
+      "trisol_receipt_sha256": "25682b56ea20449af395561da9b844f8cca2b402d88beebd2815644ae081ec8e",
+      "version": 1
+    },
+    {
+      "bytes": 713134346,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              961,
+              1184
+            ]
+          ],
+          "designs": 224,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "8f295e2f0fdf3364ef6c1cb84d09fa8482bdca87398dc26840f838c16c956d46"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0006",
+      "designs": 224,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000018.tar.age",
+      "series": "partial",
+      "sha256": "4ed3c62ca8bd6831d91ef5035ccfba995d316ee62bf00616ef09b8f0d7dad6fd",
+      "trisol_receipt_sha256": "5d09db85fb96b9a08bd490cbbf40d8f7cea44b3dde587d65372d342129ff17a4",
+      "version": 1
+    },
+    {
+      "bytes": 711987194,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              1185,
+              1386
+            ]
+          ],
+          "designs": 202,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "8f295e2f0fdf3364ef6c1cb84d09fa8482bdca87398dc26840f838c16c956d46"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0006",
+      "designs": 202,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000019.tar.age",
+      "series": "partial",
+      "sha256": "a5bbef6a4c710155eb75f01ceb27289eedbd8fcd4150722aef3a36a4ae130c6d",
+      "trisol_receipt_sha256": "57e000d8642780e9ec2f32483d72a69e03b5cf4db2c9416084783c28bd23013d",
+      "version": 1
+    },
+    {
+      "bytes": 708002858,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              1387,
+              1550
+            ]
+          ],
+          "designs": 164,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "8f295e2f0fdf3364ef6c1cb84d09fa8482bdca87398dc26840f838c16c956d46"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0006",
+      "designs": 164,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000020.tar.age",
+      "series": "partial",
+      "sha256": "bbb3cdbe9eb80da52b5792c33683d7d79ef78040a9c995ad4611b4ec0994ec90",
+      "trisol_receipt_sha256": "eabee79c61717b5e5b99f027fddc1d2256b8b0f4530372466da6e025189df6b8",
+      "version": 1
+    },
+    {
+      "bytes": 710020634,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              1551,
+              1669
+            ]
+          ],
+          "designs": 119,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "8f295e2f0fdf3364ef6c1cb84d09fa8482bdca87398dc26840f838c16c956d46"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0006",
+      "designs": 119,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000021.tar.age",
+      "series": "partial",
+      "sha256": "68115dbb49168e3ac0a991bfa8b09372e5ee0439a95317fb3b13cf801a82371e",
+      "trisol_receipt_sha256": "30578d98890d489841aab59703c07db57061a7df29122491af6202cbe9648444",
+      "version": 1
+    },
+    {
+      "bytes": 709354874,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              1670,
+              1760
+            ]
+          ],
+          "designs": 91,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "8f295e2f0fdf3364ef6c1cb84d09fa8482bdca87398dc26840f838c16c956d46"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0007",
+      "designs": 91,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000022.tar.age",
+      "series": "partial",
+      "sha256": "63d7f9763a516a47d074fe3e4ba3b89200165f5bb97f0ba175a766f33dd068dc",
+      "trisol_receipt_sha256": "b0f7e22d9d0fef1c309acad685285e16c369b2c4d44ac9be860c5c3ef8e7beae",
+      "version": 1
+    },
+    {
+      "bytes": 709621178,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              1761,
+              1837
+            ]
+          ],
+          "designs": 77,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "8f295e2f0fdf3364ef6c1cb84d09fa8482bdca87398dc26840f838c16c956d46"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0007",
+      "designs": 77,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000023.tar.age",
+      "series": "partial",
+      "sha256": "9ff32674e1f33d639fd385a6ee58e2dcd2d804d6fff1e29f8e1744de8a1f3904",
+      "trisol_receipt_sha256": "5a7fa2361630c51c771c3bb54b77d578c77ade826b54e7e0e55bc3f24cde2f86",
+      "version": 1
+    },
+    {
+      "bytes": 708392074,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              1838,
+              1910
+            ]
+          ],
+          "designs": 73,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "8f295e2f0fdf3364ef6c1cb84d09fa8482bdca87398dc26840f838c16c956d46"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0007",
+      "designs": 73,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000024.tar.age",
+      "series": "partial",
+      "sha256": "6948be71495c59743e1645481ee5baa7446277b3f4cba9db2f83d1502f43564f",
+      "trisol_receipt_sha256": "5b2f266a5c1e1826bb741745b7f45dec566a9f38fb0b57a4d781f7326edb5e96",
+      "version": 1
+    },
+    {
+      "bytes": 708781290,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              1911,
+              1979
+            ]
+          ],
+          "designs": 69,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "8f295e2f0fdf3364ef6c1cb84d09fa8482bdca87398dc26840f838c16c956d46"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0007",
+      "designs": 69,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000025.tar.age",
+      "series": "partial",
+      "sha256": "284e2a650a150bf16cc248cb931f738cb8887056126a4f3c87a3483dd4bd0f07",
+      "trisol_receipt_sha256": "e44131fddde3616023a684630e1bc53e702893fc5da62f8672fc35fb3ec82a7d",
+      "version": 1
+    },
+    {
+      "bytes": 704715018,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              1980,
+              2044
+            ]
+          ],
+          "designs": 65,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "8f295e2f0fdf3364ef6c1cb84d09fa8482bdca87398dc26840f838c16c956d46"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0007",
+      "designs": 65,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000026.tar.age",
+      "series": "partial",
+      "sha256": "cb60e680de99458efd6ec4c10048b4b8a3798d99ca72a05c62925f20905a67fd",
+      "trisol_receipt_sha256": "d3a5c07dbfff567f5b45acdd1622342c28c3756871213e540e7ea027beb262ab",
+      "version": 1
+    },
+    {
+      "bytes": 254598106,
+      "cases": [
+        {
+          "case": "00002381",
+          "covered_ordinal_spans": [
+            [
+              2045,
+              2067
+            ]
+          ],
+          "designs": 23,
+          "frames": 0,
+          "official_revisions": 2381,
+          "source_prefix_receipt_sha256": "8f295e2f0fdf3364ef6c1cb84d09fa8482bdca87398dc26840f838c16c956d46"
+        }
+      ],
+      "dataset": "pcb-delivery-20261124-v3-partial-retro-part-0007",
+      "designs": 23,
+      "partial_frames": 0,
+      "partial_gifs": 0,
+      "path": "pcb-v3-retrospective-partial-000027.tar.age",
+      "series": "partial",
+      "sha256": "25b83c8b428fa410a2311750ed3b799f02a6f708cb867b90b57850834d3b97b8",
+      "trisol_receipt_sha256": "9a4daeacc1f6338f2047acb842d8e1132a83ca9e769331456097a4c5ae27987c",
+      "version": 1
+    },
+    {
+      "bytes": 62879002,
+      "case_design_spans": {
+        "21a7ca73": [
+          [
+            32,
+            37
+          ]
+        ]
+      },
+      "dataset": "pcb-delivery-20261124-v3-supplement-part-0001",
+      "designs": 6,
+      "partial_frames": 502,
+      "partial_gifs": 14,
+      "path": "pcb-v3-history-supplement-000001.tar.age",
+      "series": "initial_partial",
+      "sha256": "385b772f5263dc79cd738f0c9fce184a6648c574f92fe5db77947589ffec2166",
+      "version": 1
+    },
+    {
+      "bytes": 33431802,
+      "case": "e98bb471",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          122
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-supplement-part-0002",
+      "designs": 122,
+      "path": "pcb-v3-history-supplement-000002.tar.age",
+      "series": "initial_complete",
+      "sha256": "90eb28a93f1c6d5d4a2c4cd2e57ab0bfa7f2a8d13144c531d307665d12c51ad0",
+      "version": 1
+    },
+    {
+      "bytes": 423148698,
+      "case": "e9793a01",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          364
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-supplement-part-0002",
+      "designs": 364,
+      "path": "pcb-v3-history-supplement-000003.tar.age",
+      "series": "initial_complete",
+      "sha256": "2568214c071a62089dcc365f0070b84d9c8c9589ad338c0a7dae82bb50b230dd",
+      "version": 1
+    },
+    {
+      "bytes": 186331850,
+      "case": "7b7db332",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          149
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-supplement-part-0002",
+      "designs": 149,
+      "path": "pcb-v3-history-supplement-000004.tar.age",
+      "series": "initial_complete",
+      "sha256": "7e976405098300f13685efdee7c4591a71cc642939600a51e37cc2f6cad1abcb",
+      "version": 1
+    },
+    {
+      "bytes": 173610666,
+      "case": "d47221f1",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          128
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-supplement-part-0002",
+      "designs": 128,
+      "path": "pcb-v3-history-supplement-000005.tar.age",
+      "series": "initial_complete",
+      "sha256": "8add4ac2941c61cd4ba0dfe649a0db02c07bf1072f130a9fa2c926297686ca97",
+      "version": 1
+    },
+    {
+      "bytes": 184396010,
+      "case": "4de0eacb",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          287
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-supplement-part-0002",
+      "designs": 287,
+      "path": "pcb-v3-history-supplement-000006.tar.age",
+      "series": "initial_complete",
+      "sha256": "22ea20dd899434826b7071c73ae4a2a70137990f0fb2d7b2d8b4c202b9805bb0",
+      "version": 1
+    },
+    {
+      "bytes": 771608778,
+      "case": "d15c22e7",
+      "complete_gifs": 1,
+      "covered_ordinal_spans": [
+        [
+          1,
+          418
+        ]
+      ],
+      "dataset": "pcb-delivery-20261124-v3-supplement-part-0002",
+      "designs": 418,
+      "path": "pcb-v3-history-supplement-000007.tar.age",
+      "series": "initial_complete",
+      "sha256": "417efffb81c183460eb612f1b57aaf2afb14d6befad8849157c826a067df96de",
+      "version": 1
+    }
+  ],
+  "gen87": {
+    "baseline_head": "b66a779ae9798fc6b1666671bfc36a1884591f03345a1526de89536948abacf8",
+    "delta_rows_sha256": "e8cf16cc43308dde4924fd74988fbb9ec8d65f690e5a41eef46359946f9abc1b",
+    "designs": 13580,
+    "files": 13727,
+    "generation": 87,
+    "gifs": 49,
+    "head": "8f1b3024b7ef383ab47339b08e6d40d105041939076dd959608dddf9ac691027",
+    "product_bytes": 61326480292,
+    "volume_count": 30
+  },
+  "guide": {
+    "dataset": "pcb-delivery-20261124",
+    "previous_index_sha256": "0e2984cb18310643f858eb8b28c209f603cf3798780560ebbba144590aa89b49",
+    "receiver_receipt_sha256": "68a5b6e9496d3603aae0c20a3fbbb0fafd59ba23b1a60db5caff380e3db5ff97",
+    "required_existing_files": [
+      "pcb-delivery-parts.json",
+      "pcb-delivery-parts.md",
+      "v3-first-000001.tar.age",
+      "Wenyon 数据交付与取件说明.docx"
+    ],
+    "team": "org-4721822",
+    "version": 47,
+    "visibility": "restricted",
+    "volumes": {
+      "public": 310,
+      "v3": 281
+    }
+  },
+  "partial_cases": {
+    "00002381": {
+      "design_spans": [
+        [
+          1,
+          374
+        ],
+        [
+          375,
+          684
+        ],
+        [
+          685,
+          960
+        ],
+        [
+          961,
+          1184
+        ],
+        [
+          1185,
+          1386
+        ],
+        [
+          1387,
+          1550
+        ],
+        [
+          1551,
+          1669
+        ],
+        [
+          1670,
+          1760
+        ],
+        [
+          1761,
+          1837
+        ],
+        [
+          1838,
+          1910
+        ],
+        [
+          1911,
+          1979
+        ],
+        [
+          1980,
+          2044
+        ],
+        [
+          2045,
+          2067
+        ],
+        [
+          2068,
+          2115
+        ],
+        [
+          2116,
+          2163
+        ],
+        [
+          2164,
+          2211
+        ],
+        [
+          2212,
+          2259
+        ],
+        [
+          2260,
+          2303
+        ]
+      ],
+      "official_revisions": 2381,
+      "preview_spans": [
+        [
+          1,
+          2067
+        ],
+        [
+          2068,
+          2303
+        ]
+      ]
+    },
+    "04436132": {
+      "design_spans": [
+        [
+          1,
+          18
+        ]
+      ],
+      "official_revisions": 92,
+      "preview_spans": []
+    },
+    "1706d73c": {
+      "design_spans": [
+        [
+          1,
+          83
+        ]
+      ],
+      "official_revisions": 115,
+      "preview_spans": []
+    },
+    "1f78edef": {
+      "design_spans": [
+        [
+          1,
+          22
+        ]
+      ],
+      "official_revisions": 45,
+      "preview_spans": []
+    },
+    "21a7ca73": {
+      "design_spans": [
+        [
+          1,
+          31
+        ]
+      ],
+      "official_revisions": 63,
+      "preview_spans": []
+    },
+    "27b42991": {
+      "design_spans": [
+        [
+          1,
+          4
+        ]
+      ],
+      "official_revisions": 74,
+      "preview_spans": []
+    },
+    "34324a4d": {
+      "design_spans": [
+        [
+          1,
+          83
+        ]
+      ],
+      "official_revisions": 92,
+      "preview_spans": []
+    },
+    "3f4e9401": {
+      "design_spans": [
+        [
+          1,
+          11
+        ]
+      ],
+      "official_revisions": 16,
+      "preview_spans": []
+    },
+    "43c475fd": {
+      "design_spans": [
+        [
+          1,
+          128
+        ],
+        [
+          129,
+          256
+        ],
+        [
+          257,
+          384
+        ],
+        [
+          385,
+          501
+        ]
+      ],
+      "official_revisions": 602,
+      "preview_spans": [
+        [
+          1,
+          501
+        ]
+      ]
+    },
+    "4a4a460d": {
+      "design_spans": [
+        [
+          1,
+          97
+        ]
+      ],
+      "official_revisions": 117,
+      "preview_spans": []
+    },
+    "518f62d1": {
+      "design_spans": [
+        [
+          1,
+          6
+        ]
+      ],
+      "official_revisions": 11,
+      "preview_spans": []
+    },
+    "52ca9672": {
+      "design_spans": [
+        [
+          1,
+          11
+        ]
+      ],
+      "official_revisions": 41,
+      "preview_spans": []
+    },
+    "5ade9780": {
+      "design_spans": [
+        [
+          1,
+          1
+        ]
+      ],
+      "official_revisions": 2,
+      "preview_spans": []
+    },
+    "6450117b": {
+      "design_spans": [
+        [
+          1,
+          18
+        ]
+      ],
+      "official_revisions": 66,
+      "preview_spans": []
+    },
+    "68bb0020": {
+      "design_spans": [
+        [
+          1,
+          32
+        ]
+      ],
+      "official_revisions": 90,
+      "preview_spans": []
+    },
+    "6aafb17e": {
+      "design_spans": [
+        [
+          1,
+          1
+        ]
+      ],
+      "official_revisions": 9,
+      "preview_spans": []
+    },
+    "72a141c2": {
+      "design_spans": [
+        [
+          1,
+          5
+        ]
+      ],
+      "official_revisions": 95,
+      "preview_spans": []
+    },
+    "9a8abb8c": {
+      "design_spans": [
+        [
+          1,
+          1
+        ]
+      ],
+      "official_revisions": 22,
+      "preview_spans": []
+    },
+    "b8c88616": {
+      "design_spans": [
+        [
+          1,
+          75
+        ]
+      ],
+      "official_revisions": 335,
+      "preview_spans": []
+    },
+    "bc43fcef": {
+      "design_spans": [
+        [
+          1,
+          313
+        ]
+      ],
+      "official_revisions": 341,
+      "preview_spans": [
+        [
+          1,
+          313
+        ]
+      ]
+    },
+    "bfa9a7a9": {
+      "design_spans": [
+        [
+          1,
+          1
+        ]
+      ],
+      "official_revisions": 15,
+      "preview_spans": []
+    },
+    "d0c8e7c0": {
+      "design_spans": [
+        [
+          1,
+          1
+        ]
+      ],
+      "official_revisions": 79,
+      "preview_spans": []
+    },
+    "e06f1c69": {
+      "design_spans": [
+        [
+          1,
+          1
+        ]
+      ],
+      "official_revisions": 4,
+      "preview_spans": []
+    },
+    "e1bbff00": {
+      "design_spans": [
+        [
+          1,
+          1
+        ]
+      ],
+      "official_revisions": 2,
+      "preview_spans": []
+    },
+    "eb06d18d": {
+      "design_spans": [
+        [
+          1,
+          1
+        ]
+      ],
+      "official_revisions": 3,
+      "preview_spans": []
+    },
+    "f948665f": {
+      "design_spans": [
+        [
+          1,
+          1
+        ]
+      ],
+      "official_revisions": 7,
+      "preview_spans": []
+    }
+  },
+  "recipient_sha256": "023836ade6357bec32e736b409a293ea73daaa7aac7ba1d9f23e8ce5f955ec06",
+  "schema": 1,
+  "state": "verified_wenyon_v3_supplement_index",
+  "team": "org-4721822",
+  "totals": {
+    "all_supplements": {
+      "ciphertext_bytes": 97462868598,
+      "designs": 23938,
+      "gifs": 86,
+      "volumes": 111
+    },
+    "full": {
+      "ciphertext_bytes": 19576821334,
+      "designs": 5262,
+      "gifs": 13,
+      "volumes": 47
+    },
+    "gen87": {
+      "ciphertext_bytes": 61368981916,
+      "designs": 13580,
+      "gifs": 49,
+      "volumes": 30
+    },
+    "initial_complete": {
+      "ciphertext_bytes": 1772527804,
+      "designs": 1468,
+      "gifs": 6,
+      "volumes": 6
+    },
+    "initial_partial": {
+      "ciphertext_bytes": 62879002,
+      "designs": 6,
+      "gifs": 14,
+      "volumes": 1
+    },
+    "partial": {
+      "ciphertext_bytes": 14681658542,
+      "designs": 3622,
+      "gifs": 4,
+      "volumes": 27
+    }
+  },
+  "visibility": "restricted",
+  "volume_manifest_sha256": "eb9aa9cb4415f9a0c0eb1e2c46ffe7e93405531adba371f3fbd4b5296791b99d"
+}

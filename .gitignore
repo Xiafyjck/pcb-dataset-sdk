@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.env*
+*key.txt
+*identity*
+*token*
+work/
+data/
+*.age
+*.sqlite*
+*.tar*
+*.epro2
+*.gif
+!.github/
