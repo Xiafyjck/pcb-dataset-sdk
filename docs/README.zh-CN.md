@@ -34,16 +34,25 @@
 
 ## 工程、版本、文件之间的关系
 
-```mermaid
-flowchart LR
-    P[工程 Project] --> R[设计版本 Revision]
-    R -->|原记录有 parent 时| R0[父版本]
-    R -->|设计文件引用| F[文件出现记录]
-    P -->|工程资料或附件| F
-    S[来源分卷与原始路径] --> F
-    F --> O[原始文件对象 SHA-256]
-    O --> L[存储位置：仓库、提交、包路径、包内路径]
-    L --> C[age 加密包]
+下面是逻辑关系的纯文本图，节点的中文含义见图下说明：
+
+```text
+Project
+  |
+  +--> Revision -- parent (when recorded) --> Parent revision
+  |      |
+  |      v
+  +--> File occurrence <---- Source volume + original path
+             |
+             v
+       Content object (SHA-256)
+             |
+             v
+       Public manifest locator
+       (repository + commit + shard path + member path)
+             |
+             v
+       age-encrypted shard on ModelScope
 ```
 
 - **工程**：一个设计项目。优先使用原记录中的工程标识；不把八位 case 标签猜成 UUID 前缀。
@@ -64,8 +73,8 @@ Wenyon 数据集版本、原设计保存版本、ModelScope 发布提交，是�
 
 ```text
 runs/20261206-v1/
-├── shards/<包ID>.tar.age
-└── seals/<来源分卷ID>-<主题>.json
++-- shards/<包ID>.tar.age
+`-- seals/<来源分卷ID>-<主题>.json
 ```
 
 公共控制文件集中在 `pcb-raw-materials`：
@@ -74,15 +83,15 @@ runs/20261206-v1/
 releases/20261206-v1.json             发布入口，包含状态和固定目录版本
 latest.json                         仅全量完成后发布
 runs/20261206-v1/
-├── volumes/<来源分卷ID>.json.gz      每个分卷的文件、对象位置、关系和异常记录
-├── completed/<来源分卷ID>.json      该分卷通过发布校验的标记
-├── catalog-receipt.json             目录文件的大小与 SHA-256
-└── catalog/
-    ├── entities.json                工程/文章摘要目录
-    ├── entities/<前缀>/<实体键>.json 单个实体的文件出现记录和来源事实
-    ├── objects/<前缀>.jsonl          文件对象 → 密文包位置
-    ├── sources.json                 已完成来源分卷清单
-    └── quality.json                 关系冲突、未解析身份、缺失引用等汇总
++-- volumes/<来源分卷ID>.json.gz      每个分卷的文件、对象位置、关系和异常记录
++-- completed/<来源分卷ID>.json      该分卷通过发布校验的标记
++-- catalog-receipt.json             目录文件的大小与 SHA-256
+`-- catalog/
+    +-- entities.json                工程/文章摘要目录
+    +-- entities/<前缀>/<实体键>.json 单个实体的文件出现记录和来源事实
+    +-- objects/<前缀>.jsonl          文件对象 -> 密文包位置
+    +-- sources.json                 已完成来源分卷清单
+    `-- quality.json                 关系冲突、未解析身份、缺失引用等汇总
 ```
 
 包内使用 `objects/<原文件SHA-256>` 保存原始字节。一个包可以包含多个工程或版本的文件，工程目录通过 manifest 还原关联。

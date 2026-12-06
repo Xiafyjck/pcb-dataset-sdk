@@ -21,15 +21,23 @@ Publication destinations (the full release is still being built):
 - [Mask2X/pcb-projects](https://modelscope.cn/datasets/Mask2X/pcb-projects)
 - [Mask2X/pcb-raw-materials](https://modelscope.cn/datasets/Mask2X/pcb-raw-materials)
 
-```mermaid
-flowchart LR
-    P[Project] --> R[Revision]
-    R -->|parent| R0[Earlier revision]
-    P --> F[File occurrence]
-    R --> F
-    F --> O[Content object SHA-256]
-    O --> S[Encrypted shard]
-    S --> D[ModelScope dataset revision]
+```text
+Project
+  |
+  +--> Revision -- parent (when recorded) --> Parent revision
+  |      |
+  |      v
+  +--> File occurrence <---- Source volume + original path
+             |
+             v
+       Content object (SHA-256)
+             |
+             v
+       Public manifest locator
+       (repository + commit + shard path + member path)
+             |
+             v
+       age-encrypted shard on ModelScope
 ```
 
 Two revisions may refer to the same file object without merging their history
