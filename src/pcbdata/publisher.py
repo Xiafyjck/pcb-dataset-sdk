@@ -158,9 +158,34 @@ class Publisher:
         release_path.write_text(json.dumps(release, ensure_ascii=False, indent=2))
         release_ref = self.upload_verified(release_path, self.control_repo, f"releases/{self.release}.json")
         if complete:
+            self.update_dataset_cards(statistics)
             self.upload_verified(release_path, self.control_repo, "latest.json")
         print(json.dumps({"event": "release_index_published", "release": release, "reference": release_ref}), flush=True)
         return release
+
+    def update_dataset_cards(self, statistics):
+        directory = Path(__file__).resolve().parents[2] / "dataset_cards"
+        for theme in ("pcb-design-history", "pcb-projects", "pcb-raw-materials"):
+            source = directory / (theme + ".md")
+            if source.exists():
+                text = source.read_text()
+                text = text.replace("**状态：发布准备中。尚未声明全量数据清洗或验证完成。**",
+                                    "**状态：本批交付分卷已全部处理、加密发布并通过上传回读校验。源资料的缺件和异常仍予保留。**")
+                text = text.replace("当前代码正在进行云端样例验证。完整 SDK 下载、解密、按工程还原与辅助预览入口\n将与首个可用发布版本一同提供。",
+                                    "SDK 提供工程和版本查询、对象下载、本地解密及 GIF 辅助预览。安装与命令见 GitHub 仓库。")
+            else:
+                text = "# " + theme + "\n\nEncrypted PCB content and public provenance manifests.\n"
+            count, size = self.catalog.db.execute("SELECT count(*),coalesce(sum(bytes),0) FROM objects WHERE theme=?", (theme,)).fetchone()
+            text += (f"\n## 发布记录\n\n- 发布 ID：`{self.release}`\n"
+                     f"- 全批已处理分卷：{statistics['completed_volumes']} / 702\n"
+                     f"- 本仓库存放的去重文件对象：{count:,}\n"
+                     f"- 本仓库对象的原始字节数：{size:,}（不等同于密文下载量）\n"
+                     "- 原始设计文件字节保持不变；相同内容的全部出现记录仍保留。\n"
+                     "- 完整发布表示覆盖交付的全部分卷，不表示原站点历史或附件本来没有缺失。\n"
+                     "- 质量与来源清单由发布 manifest 固定；下载内容需要单独取得 age 密钥。\n")
+            card = self.work / (theme + "-README.md")
+            card.write_text(text)
+            self.upload_verified(card, self.owner + "/" + theme, "README.md")
 
     def run(self, limit=None, workers=2, mounts=None):
         rows = source_volumes(self.indexes)

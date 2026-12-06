@@ -1,8 +1,8 @@
 # PCB Dataset SDK
 
 Lossless publication and research access for PCB design histories, projects,
-and raw supporting materials. Development is in progress; a complete dataset
-release has not yet been published.
+and raw supporting materials. Release completeness is reported by the published
+release manifest; a manifest marked `building` is not a complete dataset release.
 
 The release separates immutable file bytes from file occurrences and project
 revision relationships. Encrypted content packages live on ModelScope; public

@@ -78,6 +78,15 @@ def main():
     env["PCB_WORK_DIR"] = str(root)
     env["MODELSCOPE_CACHE"] = str(root / "hub-cache")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    # Measured on this project: direct HTTPS to ModelScope is much faster than
+    # the generic outbound proxy. Keep the proxy for unrelated destinations.
+    bypass = env.get("NO_PROXY", env.get("no_proxy", "")).split(",")
+    bypass.extend(["modelscope.cn", ".modelscope.cn", ".aliyuncs.com"])
+    env["NO_PROXY"] = env["no_proxy"] = ",".join(dict.fromkeys(x for x in bypass if x))
+    env.setdefault("MODELSCOPE_DOWNLOAD_PARALLEL_THRESHOLD_MB", "64")
+    env.setdefault("MODELSCOPE_DOWNLOAD_PART_SIZE_MB", "32")
+    env.setdefault("MODELSCOPE_DOWNLOAD_PARALLEL_WORKERS", "8")
+    env["TQDM_DISABLE"] = "1"
     # Upload state must survive process restarts on PFS, unlike ephemeral /tmp.
     python = cuda_python()
     print(json.dumps({"event": "runtime_selected", "python": python}), flush=True)
