@@ -19,6 +19,7 @@ class MemoryHub:
         self.sequence = 0
         self.corrupt = False
         self.corrupt_cipher = False
+        self.missing_reads = 0
 
     def _commit(self, repo, changes):
         snapshot = dict(self.heads.get(repo, {}))
@@ -39,6 +40,11 @@ class MemoryHub:
                                    (allow_patterns is None or str(p.relative_to(folder)) in allow_patterns)})
 
     def download_file(self, repo, repo_type, remote, revision=None, local_dir=None, cache_dir=None, **kwargs):
+        if self.missing_reads:
+            self.missing_reads -= 1
+            class NotYetVisible(Exception):
+                status_code = 404
+            raise NotYetVisible("New commit is not yet readable")
         snapshot = self.heads[repo] if revision in (None, "master") else self.commits[(repo, revision)]
         raw = snapshot[remote]
         if self.corrupt or (self.corrupt_cipher and remote.endswith(".tar.age")):
@@ -150,6 +156,20 @@ class PublicationTests(unittest.TestCase):
             self.publisher.process(self.row, self.cipher)
         self.assertFalse(self.publisher.catalog.completed(self.row))
         self.assertTrue(list((self.publisher.work / "volumes").rglob("*.epro2")))
+
+    def test_new_commit_visibility_retry_still_verifies_bytes(self):
+        previous = os.environ.get("PCB_READBACK_RETRY_BASE_SECONDS")
+        os.environ["PCB_READBACK_RETRY_BASE_SECONDS"] = "0.05"
+        try:
+            self.hub.missing_reads = 1
+            self.publisher.process(self.row, self.cipher)
+            self.assertTrue(self.publisher.catalog.completed(self.row))
+            self.assertEqual(self.hub.missing_reads, 0)
+        finally:
+            if previous is None:
+                os.environ.pop("PCB_READBACK_RETRY_BASE_SECONDS", None)
+            else:
+                os.environ["PCB_READBACK_RETRY_BASE_SECONDS"] = previous
 
     def test_multiple_packages_resume_after_cipher_readback_failure(self):
         previous = os.environ.get("PCB_SHARD_BYTES")

@@ -84,6 +84,9 @@ batched, and package readbacks run concurrently. `PCB_PACKAGE_WORKERS` controls
 this bounded parallelism (1–8); original downloads remain separately bounded.
 Every uploaded package and source manifest is downloaded back and checked before
 that source is marked complete. Each object locator pins a ModelScope commit.
+Newly committed files that temporarily return 404 are retried for up to ten
+minutes; completion still requires a full byte/hash match, never just an upload
+success response. Persistent failures retain the source and stop publication.
 Source-volume completion markers and public manifests remain remotely available;
 the local SQLite catalog and progress file live on the cloud shared filesystem.
 

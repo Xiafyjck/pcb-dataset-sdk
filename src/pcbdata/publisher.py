@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
 
 from .archive import decrypt_volume
 from .catalog import Catalog
@@ -65,11 +66,31 @@ class Publisher:
 
     def readback_verified(self, reference):
         with tempfile.TemporaryDirectory(prefix="readback-", dir=self.work) as temporary:
-            received = self.api.download_file(reference["repo_id"], "dataset", reference["path"],
-                                              revision=reference["revision"], local_dir=temporary, force=True,
-                                              expected_sha256=reference["sha256"], file_size=reference["bytes"])
-            if Path(received).stat().st_size != reference["bytes"] or sha256_file(received) != reference["sha256"]:
-                raise ValueError("Uploaded artifact failed independent readback")
+            deadline = time.monotonic() + float(os.environ.get("PCB_READBACK_READY_TIMEOUT", "600"))
+            delay = max(0.05, float(os.environ.get("PCB_READBACK_RETRY_BASE_SECONDS", "2")))
+            attempt = 0
+            while True:
+                try:
+                    received = self.api.download_file(reference["repo_id"], "dataset", reference["path"],
+                                                      revision=reference["revision"], local_dir=temporary, force=True,
+                                                      expected_sha256=reference["sha256"], file_size=reference["bytes"])
+                    if Path(received).stat().st_size != reference["bytes"] or sha256_file(received) != reference["sha256"]:
+                        raise ValueError("Uploaded artifact failed independent readback")
+                    break
+                except Exception as error:
+                    # Only a newly uploaded artifact gets this visibility grace
+                    # period. Hash mismatches never count as successful reads.
+                    retryable = (getattr(error, "status_code", None) == 404 or type(error).__name__ in
+                                 ("NotExistError", "NotFoundError", "NetworkError", "ServerError", "RequestTimeoutError"))
+                    remaining = deadline - time.monotonic()
+                    if not retryable or remaining <= 0:
+                        raise
+                    attempt += 1
+                    print(json.dumps({"event": "readback_retry", "path": reference["path"],
+                                      "revision": reference["revision"], "attempt": attempt,
+                                      "error_type": type(error).__name__}), flush=True)
+                    time.sleep(min(delay, remaining))
+                    delay = min(30, delay * 2)
         return reference
 
     def publish_objects(self, row):
