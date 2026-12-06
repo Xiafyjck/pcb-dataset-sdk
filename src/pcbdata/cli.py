@@ -12,6 +12,7 @@ def main():
     for name in ("list", "history", "fetch", "object", "view"):
         command = commands.add_parser(name)
         command.add_argument("--release", default="20261206-v1")
+        command.add_argument("--release-revision", default="master", help="Pin the release document's ModelScope commit")
         command.add_argument("--cache-dir")
         command.add_argument("--identity")
         command.add_argument("--age", default="age")
@@ -30,7 +31,7 @@ def main():
             print(json.dumps(row, ensure_ascii=False))
         return
     dataset = Dataset(args.release, args.cache_dir, args.identity, args.age,
-                      allow_incomplete=args.allow_incomplete)
+                      allow_incomplete=args.allow_incomplete, release_revision=args.release_revision)
     if args.command == "list":
         for row in dataset.entities():
             print(json.dumps(row, ensure_ascii=False))

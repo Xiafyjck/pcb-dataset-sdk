@@ -13,7 +13,7 @@ from .source import sha256_file
 
 class Dataset:
     def __init__(self, release="20261206-v1", cache_dir=None, identity=None, age="age", api=None,
-                 allow_incomplete=False, expected_release_sha256=None):
+                 allow_incomplete=False, expected_release_sha256=None, release_revision="master"):
         if api is None:
             from modelscope_hub import HubApi
             api = HubApi()
@@ -23,7 +23,7 @@ class Dataset:
         self.cache.mkdir(parents=True, exist_ok=True)
         control = "Mask2X/pcb-raw-materials"
         release_path = "latest.json" if release == "latest" else f"releases/{release}.json"
-        path = self.api.download_file(control, "dataset", release_path, revision="master",
+        path = self.api.download_file(control, "dataset", release_path, revision=release_revision,
                                       cache_dir=self.cache / "hub", expected_sha256=expected_release_sha256)
         self.release = json.loads(Path(path).read_text())
         if self.release["state"] != "complete" and not allow_incomplete:

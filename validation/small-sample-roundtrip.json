@@ -1,0 +1,45 @@
+{
+  "scope": "end-to-end small source sample, not full release acceptance",
+  "source_volume": "pcb-v3-retrospective-2a236aca-0001.tar.age",
+  "project": {
+    "kind": "project",
+    "id": "53b750d85ef1420ab881e06197189674",
+    "names": [
+      "量子存储 硬盘盒"
+    ],
+    "revision_count": 4
+  },
+  "revisions": [
+    {
+      "revision": "12d2053f14514f4c91933ec48ff1deaf",
+      "bytes": 15181,
+      "sha256": "688c71478c3b6b4ad5a533fc0daa5c550d7293298b28f5bfed554fb5cf16b33f"
+    },
+    {
+      "revision": "16f0c8d12dfb4eaba18d206a5ffef665",
+      "bytes": 5398386,
+      "sha256": "0a45808cf198e2dab9e386acd6f44f3158f77a66271e513acd41121c4d1591d8"
+    },
+    {
+      "revision": "9ed2d7830ea447a2b72dbdedd2f1f10d",
+      "bytes": 5429502,
+      "sha256": "f3e3dc9decef641f6b5f237acb3a8d6f131aaf2e3f2861e65a875f1b3e53b853"
+    },
+    {
+      "revision": "773e27d4593a4cba9bc0d3f345de7f91",
+      "bytes": 5702148,
+      "sha256": "c8c36f387610ed7b5ea5bc2d135611ac06949c3fd4d0de9e4d036dcf0f2b7d0f"
+    }
+  ],
+  "checks": {
+    "original_source_cipher_sha256": true,
+    "whole_source_age_authentication": true,
+    "uploaded_cipher_full_readback": true,
+    "sdk_release_sha256": true,
+    "sdk_download_and_decrypt": true,
+    "design_original_bytes_sha256": true,
+    "preview_local_gif_and_html_structure": true,
+    "browser_visual_inspection": false
+  },
+  "browser_limitation": "Browser access host was unavailable; HTML structure and local image references were checked."
+}

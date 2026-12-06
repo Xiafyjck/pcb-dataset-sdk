@@ -137,6 +137,10 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(original_metadata.read_bytes(), self.metadata_bytes)
         for occurrence in dataset.project(self.project_id)["occurrences"]:
             self.assertEqual(occurrence["tar_metadata"]["mtime"], 456)
+        pin = f"{self.hub.sequence:040x}"
+        self.hub._commit("Mask2X/pcb-raw-materials", {"releases/20261206-v1.json": b'{"state":"building"}'})
+        pinned = Dataset(cache_dir=self.root / "pinned-reader", api=self.hub, release_revision=pin)
+        self.assertEqual(pinned.entities()[0]["id"], self.project_id)
 
     def test_bad_readback_never_marks_source_complete(self):
         self.hub.corrupt = True

@@ -71,6 +71,11 @@ through their object IDs. The auxiliary HTML viewer uses original GIF previews
 and an escaped revision table; it does not execute source HTML or load remote
 scripts. It is not a CAD editor or a per-action replay.
 
+For a reproducible run, set `release_revision` (CLI: `--release-revision`) to
+the ModelScope commit containing the desired release document. The document in
+turn pins all lookup catalogs and encrypted objects. An independently obtained
+`expected_release_sha256` can also authenticate that document.
+
 The publishing process downloads at most two source volumes concurrently,
 authenticates each whole source, preserves original bytes and tar metadata,
 deduplicates object storage, and encrypts independently retriable packages.
