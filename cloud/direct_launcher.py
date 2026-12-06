@@ -26,6 +26,7 @@ def main():
         if len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit):
             raise ValueError("Expected full Git commit SHA")
         status = {"pid": os.getpid(), "commit": commit, "phase": "starting",
+                  "mode": os.environ.get("PCB_PIPELINE_MODE", "inspect"),
                   "started_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}
         status_path = state / "launcher.json"
 
