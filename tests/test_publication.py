@@ -7,6 +7,7 @@ import subprocess
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from pcbdata.client import Dataset
 from pcbdata.publisher import Publisher, retryable_readback
@@ -21,6 +22,9 @@ class MemoryHub:
         self.corrupt_cipher = False
         self.missing_reads = 0
         self.read_errors = []
+        self.reject_first_cipher_snapshot = False
+        self.reject_all_cipher_snapshots = False
+        self.unreadable_revisions = set()
 
     def _commit(self, repo, changes):
         snapshot = dict(self.heads.get(repo, {}))
@@ -41,6 +45,15 @@ class MemoryHub:
                                    (allow_patterns is None or str(p.relative_to(folder)) in allow_patterns)})
 
     def download_file(self, repo, repo_type, remote, revision=None, local_dir=None, cache_dir=None, **kwargs):
+        if remote.endswith(".tar.age"):
+            if self.reject_first_cipher_snapshot:
+                self.unreadable_revisions.add(revision)
+                self.reject_first_cipher_snapshot = False
+            if revision in self.unreadable_revisions or self.reject_all_cipher_snapshots:
+                error = RuntimeError("snapshot download failed")
+                error.status_code = 400
+                error.response_body = {"Code": 10020101009}
+                raise error
         if self.read_errors:
             raise self.read_errors.pop(0)
         if self.missing_reads:
@@ -202,6 +215,30 @@ class PublicationTests(unittest.TestCase):
                 os.environ.pop("PCB_READBACK_RETRY_BASE_SECONDS", None)
             else:
                 os.environ["PCB_READBACK_RETRY_BASE_SECONDS"] = previous
+
+    def test_unreadable_snapshot_replaced_only_after_full_verification(self):
+        self.hub.reject_first_cipher_snapshot = True
+        with patch.dict(os.environ, {"PCB_PACKAGE_SNAPSHOT_TIMEOUT": "0"}):
+            self.publisher.process(self.row, self.cipher)
+        self.assertTrue(self.publisher.catalog.completed(self.row))
+        locators = self.publisher.catalog.volume_document(self.row)["objects"]
+        self.assertTrue(locators)
+        for locator in locators:
+            self.assertNotIn(locator["revision"], self.hub.unreadable_revisions)
+            published = self.hub.commits[(locator["repo_id"], locator["revision"])][locator["path"]]
+            self.assertEqual(hashlib.sha256(published).hexdigest(), locator["cipher_sha256"])
+            for bad_revision in self.hub.unreadable_revisions:
+                self.assertEqual(published, self.hub.commits[(locator["repo_id"], bad_revision)][locator["path"]])
+
+    def test_snapshot_refresh_is_bounded_and_preserves_unverified_data(self):
+        self.hub.reject_all_cipher_snapshots = True
+        with patch.dict(os.environ, {"PCB_PACKAGE_SNAPSHOT_TIMEOUT": "0", "PCB_READBACK_SNAPSHOT_ATTEMPTS": "2"}):
+            with self.assertRaises(RuntimeError):
+                self.publisher.process(self.row, self.cipher)
+        self.assertFalse(self.publisher.catalog.completed(self.row))
+        self.assertEqual(self.hub.sequence, 3)  # One blob commit and two snapshot seals.
+        self.assertTrue(list((self.publisher.work / "packages").rglob("*.tar.age")))
+        self.assertTrue(list((self.publisher.work / "volumes").rglob("*.epro2")))
 
     def test_multiple_packages_resume_after_cipher_readback_failure(self):
         previous = os.environ.get("PCB_SHARD_BYTES")

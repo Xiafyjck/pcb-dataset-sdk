@@ -75,9 +75,10 @@ class Publisher:
         reference = {"repo_id": repo, "revision": commit, "path": remote, "sha256": digest, "bytes": size}
         return self.readback_verified(reference)
 
-    def readback_verified(self, reference):
+    def readback_verified(self, reference, ready_timeout=None):
         with tempfile.TemporaryDirectory(prefix="readback-", dir=self.work) as temporary:
-            deadline = time.monotonic() + float(os.environ.get("PCB_READBACK_READY_TIMEOUT", "600"))
+            timeout = float(os.environ.get("PCB_READBACK_READY_TIMEOUT", "600")) if ready_timeout is None else ready_timeout
+            deadline = time.monotonic() + timeout
             delay = max(0.05, float(os.environ.get("PCB_READBACK_RETRY_BASE_SECONDS", "2")))
             attempt = 0
             while True:
@@ -130,27 +131,50 @@ class Publisher:
             # This small receipt creates one immutable snapshot after every blob
             # commit, including an all-cached retry of upload_folder.
             seal = self.work / f"seal-{sid}-{theme}.json"
-            seal.write_text(json.dumps({"source_id": sid, "packages": [receipt for _, _, receipt in packages]}))
-            anchor = self.upload_verified(seal, repo, f"{self.prefix}/seals/{sid}-{theme}.json")
-            references = []
-            for objects, cipher, receipt in packages:
-                reference = {"repo_id": repo, "revision": anchor["revision"],
-                             "path": f"{self.prefix}/shards/{cipher.name}",
-                             "sha256": receipt["cipher_sha256"], "bytes": receipt["cipher_bytes"],
-                             "cipher_sha256": receipt["cipher_sha256"], "cipher_bytes": receipt["cipher_bytes"],
-                             "encryption": "age-v1"}
-                references.append((objects, cipher, receipt, reference))
-            with concurrent.futures.ThreadPoolExecutor(max_workers=parallel) as pool:
-                futures = {pool.submit(self.readback_verified, ref): (objects, cipher, receipt)
-                           for objects, cipher, receipt, ref in references}
-                for future in concurrent.futures.as_completed(futures):
-                    objects, cipher, receipt = futures[future]
-                    location = future.result()
-                    self.catalog.locate(objects, location)
-                    print(json.dumps({"event": "shard_verified", "source": row["path"], "repo": repo,
-                                      "bytes": location["bytes"], "objects": len(objects)}), flush=True)
-                    cipher.unlink()
-                    (cipher.parent / (receipt["package_id"] + ".json")).unlink(missing_ok=True)
+            pending = packages
+            snapshot_attempts = max(1, min(8, int(os.environ.get("PCB_READBACK_SNAPSHOT_ATTEMPTS", "4"))))
+            ready_timeout = float(os.environ.get("PCB_PACKAGE_SNAPSHOT_TIMEOUT", "60"))
+            for attempt in range(snapshot_attempts):
+                seal.write_text(json.dumps({"source_id": sid, "packages": [r for _, _, r in packages],
+                                            "verification_snapshot": time.time_ns()}))
+                anchor = self.upload_verified(seal, repo, f"{self.prefix}/seals/{sid}-{theme}.json")
+                references = []
+                for objects, cipher, receipt in pending:
+                    reference = {"repo_id": repo, "revision": anchor["revision"],
+                                 "path": f"{self.prefix}/shards/{cipher.name}",
+                                 "sha256": receipt["cipher_sha256"], "bytes": receipt["cipher_bytes"],
+                                 "cipher_sha256": receipt["cipher_sha256"], "cipher_bytes": receipt["cipher_bytes"],
+                                 "encryption": "age-v1"}
+                    references.append((objects, cipher, receipt, reference))
+                failed = []
+                with concurrent.futures.ThreadPoolExecutor(max_workers=parallel) as pool:
+                    futures = {pool.submit(self.readback_verified, ref, ready_timeout): (objects, cipher, receipt)
+                               for objects, cipher, receipt, ref in references}
+                    for future in concurrent.futures.as_completed(futures):
+                        objects, cipher, receipt = futures[future]
+                        try:
+                            location = future.result()
+                        except Exception as error:
+                            failed.append(((objects, cipher, receipt), error))
+                            continue
+                        self.catalog.locate(objects, location)
+                        print(json.dumps({"event": "shard_verified", "source": row["path"], "repo": repo,
+                                          "bytes": location["bytes"], "objects": len(objects)}), flush=True)
+                        cipher.unlink()
+                        (cipher.parent / (receipt["package_id"] + ".json")).unlink(missing_ok=True)
+                if not failed:
+                    break
+                permanent = [error for _, error in failed if not retryable_readback(error)]
+                if permanent or attempt + 1 == snapshot_attempts:
+                    raise (permanent or [failed[0][1]])[0]
+                # Some immutable snapshots keep returning a download business
+                # error after the same bytes become readable at a later commit.
+                # Select a fresh snapshot, then fully verify the unchanged
+                # ciphertext before recording that exact commit in the catalog.
+                pending = [package for package, _ in failed]
+                print(json.dumps({"event": "readback_snapshot_retry", "source": row["path"],
+                                  "previous_revision": anchor["revision"], "packages": len(pending),
+                                  "attempt": attempt + 2}), flush=True)
 
     def process(self, row, cipher):
         sid = volume_id(row)

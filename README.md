@@ -85,9 +85,13 @@ batched, and package readbacks run concurrently. `PCB_PACKAGE_WORKERS` controls
 this bounded parallelism (1–8); original downloads remain separately bounded.
 Every uploaded package and source manifest is downloaded back and checked before
 that source is marked complete. Each object locator pins a ModelScope commit.
-Newly committed files that temporarily return 404 are retried for up to ten
-minutes; completion still requires a full byte/hash match, never just an upload
-success response. Persistent failures retain the source and stop publication.
+Newly committed files receive bounded readback retries. For content packages,
+if a snapshot remains unreadable after a one-minute retry window, the publisher
+can create a new snapshot and verify the unchanged ciphertext there (at most
+four snapshots). Every locator pins the exact commit that passed full byte/hash
+verification. Metadata uploads have a ten-minute retry window. Hash mismatches
+do not trigger snapshot replacement. Persistent failures retain the source and
+stop publication; an upload success response alone never marks it complete.
 Source-volume completion markers and public manifests remain remotely available;
 the local SQLite catalog and progress file live on the cloud shared filesystem.
 
