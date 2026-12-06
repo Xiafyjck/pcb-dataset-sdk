@@ -1,0 +1,189 @@
+"""Resumable encrypted publication with readback before source completion."""
+import concurrent.futures
+import datetime
+import gzip
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+from .archive import decrypt_volume
+from .catalog import Catalog
+from .pack import encrypt_objects, object_batches
+from .relations import extract_relations, volume_id
+from .source import sha256_file, source_volumes
+
+
+def fetch_source(row, root, bohr="bohr", mounts=None):
+    ref = f"{row['dataset']}:{row['version']}"
+    if mounts and ref in mounts:
+        path = Path(mounts[ref]) / row["path"]
+    else:
+        folder = Path(root) / "source-cache" / f"{row['dataset']}-v{row['version']}"
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / row["path"]
+        if not path.exists() or path.stat().st_size != row["bytes"] or sha256_file(path) != row["sha256"]:
+            print(json.dumps({"event": "download_start", "volume": row["path"], "bytes": row["bytes"]}), flush=True)
+            env = {k: v for k, v in os.environ.items() if k not in ("PCB_SOURCE_IDENTITY", "MODELSCOPE_API_TOKEN")}
+            result = subprocess.run([bohr, "--no-interactive", "wenyon", "dataset", "download", row["dataset"],
+                                     "--version", str(row["version"]), "--paths", row["path"],
+                                     "--output-dir", str(folder), "--output", "json"], capture_output=True, env=env)
+            if result.returncode:
+                raise RuntimeError(f"Wenyon download failed: {row['path']} (exit {result.returncode})")
+    if not path.is_file() or path.stat().st_size != row["bytes"] or sha256_file(path) != row["sha256"]:
+        raise ValueError(f"Pinned source checksum mismatch: {row['path']}")
+    return path
+
+
+class Publisher:
+    def __init__(self, root, indexes, recipient, identity, owner="Mask2X", release="20261206-v1", api=None):
+        self.root, self.indexes = Path(root), Path(indexes)
+        self.identity, self.recipient = Path(identity), Path(recipient)
+        self.owner, self.release = owner, release
+        self.work = self.root / "publication" / release
+        self.work.mkdir(parents=True, exist_ok=True)
+        self.catalog = Catalog(self.work / "catalog.sqlite")
+        if api is None:
+            from modelscope_hub import HubApi
+            api = HubApi()
+        self.api = api
+        self.control_repo = owner + "/pcb-raw-materials"
+        self.prefix = "runs/" + release
+
+    def upload_verified(self, path, repo, remote):
+        path = Path(path)
+        size, digest = path.stat().st_size, sha256_file(path)
+        result = self.api.upload_file(repo, "dataset", path, remote, revision="master",
+                                      commit_message=f"Publish verified PCB artifact {path.name}", disable_tqdm=True)
+        commit = result.get("commit_id")
+        if not isinstance(commit, str) or not commit:
+            raise RuntimeError("Upload returned no immutable commit ID")
+        with tempfile.TemporaryDirectory(prefix="readback-", dir=self.work) as temporary:
+            received = self.api.download_file(repo, "dataset", remote, revision=commit, local_dir=temporary,
+                                              force=True, expected_sha256=digest, file_size=size)
+            if Path(received).stat().st_size != size or sha256_file(received) != digest:
+                raise ValueError("Uploaded artifact failed independent readback")
+        return {"repo_id": repo, "revision": commit, "path": remote, "sha256": digest, "bytes": size}
+
+    def process(self, row, cipher):
+        sid = volume_id(row)
+        if self.catalog.completed(row):
+            return
+        folder = self.work / "volumes" / sid
+        unpacked, inventory_path = folder / "files", folder / "inventory.json"
+        folder.mkdir(parents=True, exist_ok=True)
+        if inventory_path.exists() and unpacked.exists():
+            inventory = json.loads(inventory_path.read_text())
+            for entry in inventory:
+                path = unpacked / entry["source_path"]
+                if path.stat().st_size != entry["bytes"] or sha256_file(path) != entry["sha256"]:
+                    raise ValueError("Staged source bytes changed")
+        else:
+            if unpacked.exists():
+                # Only this source's uncommitted extraction cache; originals remain in Wenyon.
+                shutil.rmtree(unpacked)
+            inventory = decrypt_volume(cipher, row, self.identity, unpacked)
+            temporary = inventory_path.with_suffix(".tmp")
+            temporary.write_text(json.dumps(inventory, ensure_ascii=False))
+            temporary.replace(inventory_path)
+        facts, issues = extract_relations(unpacked, inventory, row)
+        self.catalog.ingest(row, unpacked, inventory, facts, issues)
+        target = int(os.environ.get("PCB_SHARD_BYTES", str(512 * 1024 * 1024)))
+        for theme, objects in object_batches(self.catalog.pending_objects(row), target):
+            cipher_package, receipt = encrypt_objects(objects, self.work / "packages", self.recipient)
+            location = self.upload_verified(cipher_package, self.owner + "/" + theme,
+                                             f"{self.prefix}/shards/{cipher_package.name}")
+            location.update({"cipher_sha256": receipt["cipher_sha256"], "cipher_bytes": receipt["cipher_bytes"],
+                             "encryption": "age-v1"})
+            self.catalog.locate(objects, location)
+            print(json.dumps({"event": "shard_verified", "source": row["path"], "repo": location["repo_id"],
+                              "bytes": location["bytes"], "objects": len(objects)}), flush=True)
+            cipher_package.unlink()
+            (cipher_package.parent / (receipt["package_id"] + ".json")).unlink(missing_ok=True)
+        document = self.catalog.volume_document(row)
+        manifest = folder / "manifest.json.gz"
+        # mtime=0 makes metadata output stable; all original metadata is inside occurrences/objects.
+        manifest.write_bytes(gzip.compress(json.dumps(document, ensure_ascii=False, separators=(",", ":")).encode(), mtime=0))
+        location = self.upload_verified(manifest, self.control_repo, f"{self.prefix}/volumes/{sid}.json.gz")
+        marker = {"source_id": sid, "source": row, "manifest": location,
+                  "files": len(inventory), "plaintext_bytes": sum(x["bytes"] for x in inventory),
+                  "issues": len(issues)}
+        marker_path = folder / "complete.json"
+        marker_path.write_text(json.dumps(marker, ensure_ascii=False))
+        self.upload_verified(marker_path, self.control_repo, f"{self.prefix}/completed/{sid}.json")
+        self.catalog.complete(row, marker)
+        shutil.rmtree(unpacked)
+        try:
+            Path(cipher).relative_to(self.root / "source-cache")
+        except ValueError:
+            pass
+        else:
+            Path(cipher).unlink()
+        print(json.dumps({"event": "source_complete", "volume": row["path"],
+                          "statistics": self.catalog.statistics()}), flush=True)
+        (self.work / "progress.json").write_text(json.dumps(self.catalog.statistics()))
+
+    def export_release(self, expected):
+        catalog_dir = self.work / "export"
+        if catalog_dir.exists():
+            shutil.rmtree(catalog_dir)
+        entity_count = self.catalog.export(catalog_dir)
+        result = self.api.upload_folder(self.control_repo, "dataset", catalog_dir,
+                                       path_in_repo=f"{self.prefix}/catalog", revision="master", max_workers=6,
+                                       use_cache=True, disable_tqdm=True, sync_remote_repo=False,
+                                       tracker_path=str(self.work / "catalog-upload.json"),
+                                       commit_message="Publish PCB project and object lookup catalogs")
+        commits = result if isinstance(result, list) else [result]
+        commit = next((x.get("commit_id") for x in reversed(commits) if isinstance(x, dict) and x.get("commit_id")), None)
+        # A separate, always-uploaded catalog receipt supplies the exact snapshot
+        # even when resumable upload_folder has no new commits to make.
+        receipt = self.work / "catalog-receipt.json"
+        hashes = {str(p.relative_to(catalog_dir)): {"sha256": sha256_file(p), "bytes": p.stat().st_size}
+                  for p in sorted(catalog_dir.rglob("*")) if p.is_file()}
+        receipt.write_text(json.dumps({"schema_version": 1, "files": hashes}, separators=(",", ":")))
+        reference = self.upload_verified(receipt, self.control_repo, f"{self.prefix}/catalog-receipt.json")
+        statistics = self.catalog.statistics()
+        complete = statistics["completed_volumes"] == expected
+        release = {"schema_version": 1, "release_id": self.release,
+                   "state": "complete" if complete else "building", "expected_volumes": expected,
+                   "statistics": statistics, "entity_count": entity_count,
+                   "catalog": {"repo_id": self.control_repo, "revision": reference["revision"],
+                               "path_prefix": f"{self.prefix}/catalog", "receipt": reference},
+                   "recipient_sha256": sha256_file(self.recipient),
+                   "code_commit": os.environ.get("PCB_CODE_COMMIT"),
+                   "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+        release_path = self.work / "release.json"
+        release_path.write_text(json.dumps(release, ensure_ascii=False, indent=2))
+        release_ref = self.upload_verified(release_path, self.control_repo, f"releases/{self.release}.json")
+        if complete:
+            self.upload_verified(release_path, self.control_repo, "latest.json")
+        print(json.dumps({"event": "release_index_published", "release": release, "reference": release_ref}), flush=True)
+        return release
+
+    def run(self, limit=None, workers=2, mounts=None):
+        rows = source_volumes(self.indexes)
+        priority = ["pcb-v3-retrospective-2a236aca-0001.tar.age", "v3-first-000001.tar.age",
+                    "pcb-v3-history-supplement-000001.tar.age", "public-products-000310.tar.age"]
+        rows.sort(key=lambda r: priority.index(r["path"]) if r["path"] in priority else len(priority))
+        pending = [row for row in rows if not self.catalog.completed(row)]
+        if limit is not None:
+            pending = pending[:limit]
+        bohr = os.environ.get("PCB_BOHR", "bohr")
+        # Keep at most workers downloads in flight rather than queuing the TB corpus.
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+            queue = []
+            iterator = iter(pending)
+            for _ in range(workers):
+                row = next(iterator, None)
+                if row:
+                    queue.append((row, pool.submit(fetch_source, row, self.root, bohr, mounts)))
+            while queue:
+                row, future = queue.pop(0)
+                cipher = future.result()
+                self.process(row, cipher)
+                row = next(iterator, None)
+                if row:
+                    queue.append((row, pool.submit(fetch_source, row, self.root, bohr, mounts)))
+        return self.export_release(len(rows))

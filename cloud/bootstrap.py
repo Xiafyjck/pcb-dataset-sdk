@@ -89,7 +89,11 @@ def main():
         installed.touch()
     child = subprocess.Popen([python, "-u", str(code / "cloud/keepalive.py")], env=env)
     try:
-        command = [python, "-u", str(code / "cloud/inspect_samples.py")]
+        mode = os.environ.get("PCB_PIPELINE_MODE", "inspect")
+        entrypoints = {"inspect": "inspect_samples.py", "publish": "publish_dataset.py"}
+        if mode not in entrypoints:
+            raise ValueError("Unsupported PCB_PIPELINE_MODE")
+        command = [python, "-u", str(code / "cloud" / entrypoints[mode])]
         result = subprocess.run(command, env=env)
         if child.poll() is not None and child.returncode:
             raise RuntimeError("GPU keepalive failed")

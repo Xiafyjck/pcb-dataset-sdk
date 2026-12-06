@@ -1,0 +1,150 @@
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import tarfile
+import tempfile
+import unittest
+
+from pcbdata.client import Dataset
+from pcbdata.publisher import Publisher
+from pcbdata.relations import extract_relations, normalized_reference
+
+
+class MemoryHub:
+    def __init__(self):
+        self.heads, self.commits = {}, {}
+        self.sequence = 0
+        self.corrupt = False
+
+    def _commit(self, repo, changes):
+        snapshot = dict(self.heads.get(repo, {}))
+        snapshot.update(changes)
+        self.sequence += 1
+        commit = f"{self.sequence:040x}"
+        self.commits[(repo, commit)] = snapshot
+        self.heads[repo] = snapshot
+        return {"commit_id": commit}
+
+    def upload_file(self, repo, repo_type, local, remote, **kwargs):
+        return self._commit(repo, {remote: Path(local).read_bytes()})
+
+    def upload_folder(self, repo, repo_type, folder, path_in_repo, **kwargs):
+        folder = Path(folder)
+        return self._commit(repo, {path_in_repo + "/" + str(p.relative_to(folder)): p.read_bytes()
+                                   for p in folder.rglob("*") if p.is_file()})
+
+    def download_file(self, repo, repo_type, remote, revision=None, local_dir=None, cache_dir=None, **kwargs):
+        snapshot = self.heads[repo] if revision in (None, "master") else self.commits[(repo, revision)]
+        raw = snapshot[remote]
+        if self.corrupt:
+            raw = raw[:-1] + bytes([raw[-1] ^ 1])
+        path = Path(local_dir or cache_dir) / repo.replace("/", "--") / (revision or "master") / remote
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+        return path
+
+
+class ReferenceTests(unittest.TestCase):
+    def test_public_asset_reference(self):
+        self.assertEqual(normalized_reference("content/project/id/manifest.json", "../../../assets/a/file.zip"),
+                         "assets/a/file.zip")
+        self.assertEqual(normalized_reference("content/project/id/manifest.json", "assets/a/file.zip"),
+                         "assets/a/file.zip")
+        self.assertIsNone(normalized_reference("metadata.json", "../../escape"))
+
+    def test_increment_range_preserves_unresolved_identity_and_eligibility(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = "increment/01234567/range.json"
+            target = root / path; target.parent.mkdir(parents=True)
+            raw = json.dumps({"canonical_eligible": False, "revisions": [
+                {"version": "r32", "parent": "r31", "index": 32, "design": "design/0032-r32.epro2"}]}).encode()
+            target.write_bytes(raw)
+            inventory = [{"source_path": path, "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}]
+            row = {"dataset": "source", "version": 1, "path": "v.tar.age", "sha256": "x", "lane": "v3"}
+            facts, issues = extract_relations(root, inventory, row)
+            self.assertEqual(len(facts), 1)
+            self.assertIsNone(facts[0]["entity_id"])
+            self.assertEqual(facts[0]["case_alias"], "01234567")
+            self.assertFalse(facts[0]["data"]["source_context"]["canonical_eligible"])
+            self.assertEqual(facts[0]["data"]["parent"], "r31")
+            self.assertFalse(issues)
+
+
+@unittest.skipUnless(os.environ.get("PCB_TEST_AGE"), "Set PCB_TEST_AGE to the verified age executable")
+class PublicationTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.age = os.environ["PCB_TEST_AGE"]
+        self.old_path = os.environ.get("PATH", "")
+        os.environ["PATH"] = str(Path(self.age).parent) + os.pathsep + self.old_path
+        self.identity, self.recipient = self.root / "identity.txt", self.root / "recipient.txt"
+        keygen = str(Path(self.age).with_name("age-keygen"))
+        subprocess.run([keygen, "-o", str(self.identity)], check=True, capture_output=True)
+        self.recipient.write_bytes(subprocess.check_output([keygen, "-y", str(self.identity)]))
+        self.project_id, alias = "a" * 32, "01234567"
+        self.design = b"untouched source bytes\x00\xff"
+        design_hash = hashlib.sha256(self.design).hexdigest()
+        # No parent for r2: the exporter must not manufacture r1 -> r2.
+        metadata = {"project": {"uuid": self.project_id, "name": "<test> 工程"}, "revisions": [
+            {"version": "r1", "parent": None, "index": 1, "design": "design/1.epro2", "design_sha256": design_hash},
+            {"version": "r2", "index": 2, "design": "design/2.epro2", "design_sha256": design_hash}]}
+        self.metadata_bytes = json.dumps(metadata, ensure_ascii=False, indent=3).encode() + b"\n"
+        self.entries = [(f"complete/{alias}/revisions.json", self.metadata_bytes),
+                        (f"complete/{alias}/design/1.epro2", self.design),
+                        (f"complete/{alias}/design/2.epro2", self.design)]
+        archive = self.root / "source.tar"
+        with tarfile.open(archive, "w") as tar:
+            for name, raw in self.entries:
+                member = tarfile.TarInfo(name); member.size = len(raw); member.mtime = 456
+                tar.addfile(member, io.BytesIO(raw))
+        self.cipher = self.root / "sample.tar.age"
+        subprocess.run([self.age, "-R", str(self.recipient), "-o", str(self.cipher), str(archive)], check=True)
+        raw = self.cipher.read_bytes()
+        self.row = {"dataset": "test-source", "version": 1, "path": self.cipher.name,
+                    "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw), "lane": "v3"}
+        self.hub = MemoryHub()
+        self.publisher = Publisher(self.root / "run", self.root, self.recipient, self.identity, api=self.hub)
+
+    def tearDown(self):
+        self.publisher.catalog.close()
+        os.environ["PATH"] = self.old_path
+        self.temporary.cleanup()
+
+    def test_roundtrip_alias_history_provenance_and_resume(self):
+        self.publisher.process(self.row, self.cipher)
+        stats = self.publisher.catalog.statistics()
+        self.assertEqual(stats["objects"], 2)
+        self.assertEqual(stats["occurrences"], 3)
+        self.assertTrue(self.publisher.catalog.completed(self.row))
+        before = self.hub.sequence
+        self.publisher.process(self.row, self.cipher)
+        self.assertEqual(self.hub.sequence, before)
+        self.publisher.export_release(expected=1)
+        dataset = Dataset(cache_dir=self.root / "reader", identity=self.identity, age=self.age, api=self.hub)
+        self.assertEqual(dataset.entities()[0]["id"], self.project_id)
+        history = dataset.history(self.project_id)
+        self.assertEqual(len(history), 2)
+        self.assertTrue(history[0]["parent_recorded"])
+        self.assertFalse(history[1]["parent_recorded"])
+        restored = dataset.fetch_revision(self.project_id, "r2", self.root / "result.epro2")
+        self.assertEqual(restored.read_bytes(), self.design)
+        original_metadata = dataset.fetch_object(hashlib.sha256(self.metadata_bytes).hexdigest())
+        self.assertEqual(original_metadata.read_bytes(), self.metadata_bytes)
+        for occurrence in dataset.project(self.project_id)["occurrences"]:
+            self.assertEqual(occurrence["tar_metadata"]["mtime"], 456)
+
+    def test_bad_readback_never_marks_source_complete(self):
+        self.hub.corrupt = True
+        with self.assertRaises(ValueError):
+            self.publisher.process(self.row, self.cipher)
+        self.assertFalse(self.publisher.catalog.completed(self.row))
+        self.assertTrue(list((self.publisher.work / "volumes").rglob("*.epro2")))
+
+
+if __name__ == "__main__":
+    unittest.main()

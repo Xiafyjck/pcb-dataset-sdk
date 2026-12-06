@@ -43,6 +43,46 @@ python -m pip install -e .
 pcbdata sources --indexes sources
 ```
 
+## Research client
+
+Install the hub extra and the official `age` executable:
+
+```sh
+python -m pip install -e '.[hub]'
+pcbdata list --release 20261206-v1
+pcbdata history PROJECT_UUID --release 20261206-v1
+pcbdata fetch PROJECT_UUID REVISION_ID --identity /private/path/key.txt --out design.epro2
+pcbdata view PROJECT_UUID --identity /private/path/key.txt --out ./preview
+```
+
+```python
+from pcbdata import Dataset
+
+dataset = Dataset("20261206-v1", identity="/private/path/key.txt")
+projects = dataset.entities()
+history = dataset.history(projects[0]["id"])
+```
+
+The client rejects releases still marked `building` unless explicitly opened
+with `allow_incomplete=True` (CLI: `--allow-incomplete`). History returns each
+revision's source observations and flags conflicting parents or design hashes.
+Missing parent fields remain unknown. Original metadata bytes remain accessible
+through their object IDs. The auxiliary HTML viewer uses original GIF previews
+and an escaped revision table; it does not execute source HTML or load remote
+scripts. It is not a CAD editor or a per-action replay.
+
+The publishing process downloads at most two source volumes concurrently,
+authenticates each whole source, preserves original bytes and tar metadata,
+deduplicates object storage, and encrypts independently retriable packages.
+Every uploaded package and source manifest is downloaded back and checked before
+that source is marked complete. Each object locator pins a ModelScope commit.
+Source-volume completion markers and public manifests remain remotely available;
+the local SQLite catalog and progress file live on the cloud shared filesystem.
+
+Full publication has 702 expected source volumes. A preview or partially built
+catalog must not be interpreted as a complete release. Per-volume manifests
+include source discrepancies instead of silently discarding the affected files.
+
 ## Cloud processing
 
 `cloud/bootstrap.py` runs from an immutable Git commit in a Trisol custom task.
