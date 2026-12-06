@@ -1,173 +1,145 @@
-# PCB 数据集：已经做了什么，如何使用
+# 工程状态版本对：样本契约
 
-本项目把 PCB 设计保存快照、工程资料和辅助原始资料整理为 ModelScope 加密数据集。
-原始文件字节保留，工程、版本、来源和存储位置由公开 manifest 关联；Python SDK 和命令行负责查询、下载及本机解密。
+用户入口与可运行代码在[主 README](../README.md)。这里说明训练样本本身。
 
-## 当前交付与限制
+## 训练单位
 
-| 内容 | 已实现的交付 |
-| --- | --- |
-| 数据发布 | Bohrium 从 Wenyon 读取固定版本的分卷，核对原卷哈希，完整解密，登记文件和关系，去重存储、重新加密并上传；上传后完整回读校验 |
-| Python SDK | 列工程、读取版本及其来源记录、按对象或设计版本下载并解密 |
-| 命令行 | `pcbdata list / history / fetch / object / view` |
-| 可视化 | 本地 HTML 页面：展示交付中已有的 GIF，以及版本、父版本、保存时间、来源记录数的表格 |
-| 可用样例 | 一个工程“量子存储 硬盘盒”，四个设计版本；下载、解密和原始字节哈希比对已通过 |
-| 全量发布 | 仍在运行，目标是原始索引中的全部 702 个分卷；最终状态以发布清单的 `state` 为准 |
-
-目前的可视化属于轻量预览。它复用原始 GIF，没有实现 CAD 重渲染、几何差异对比或逐次点击操作回放，也没有部署在线可视化网站。
-交付中的“轨迹”主要是保存快照及其版本关系，不能当作原生编辑操作日志。
-
-**已经上传的分卷，会先获得各自的 manifest 和完成标记；SDK 工程总目录目前仍固定在一个工程的预览快照。**
-全量处理结束后才生成最终工程目录、对象目录与质量汇总。看到远端包数增加，不代表预览目录已包含所有工程。
-
-## 三个数据集怎么分
-
-| ModelScope 数据集 | 主要内容 |
-| --- | --- |
-| [Mask2X/pcb-design-history](https://modelscope.cn/datasets/Mask2X/pcb-design-history) | 设计历史原件、原始版本清单、GIF 与帧映射等历史交付文件 |
-| [Mask2X/pcb-projects](https://modelscope.cn/datasets/Mask2X/pcb-projects) | 普通工程资料和共享 `assets/` 资源；附件按普通文件保存 |
-| [Mask2X/pcb-raw-materials](https://modelscope.cn/datasets/Mask2X/pcb-raw-materials) | 文章、评论和其余辅助原件；同时存放三个主题共用的公开索引与发布清单 |
-
-主题是存储分区，关系由 manifest 记录。共享 `assets/` 当前统一放在工程资料库，其中也可能有文章引用的资源。
-相同内容只保留一个文件对象时，其他主题通过对象位置引用它；原始出现记录仍全部保留。
-具体分类规则可查看 [`theme_for`](../src/pcbdata/relations.py)。
-
-## 工程、版本、文件之间的关系
-
-下面是逻辑关系的纯文本图，节点的中文含义见图下说明：
+一条样本是同一工程中有明确父子关系的两次保存状态：
 
 ```text
-Project
-  |
-  +--> Revision -- parent (when recorded) --> Parent revision
-  |      |
-  |      v
-  +--> File occurrence <---- Source volume + original path
-             |
-             v
-       Content object (SHA-256)
-             |
-             v
-       Public manifest locator
-       (repository + commit + shard path + member path)
-             |
-             v
-       age-encrypted shard on ModelScope
+sample
++-- sample_id / project_id / split
++-- before
+|   +-- project_file
+|   +-- schematics[] -> 原理图页面的 file / data / image
+|   +-- pcbs[]       -> PCB 的 file / data / image
+|   `-- boards[]     -> 原理图页面与 PCB 的板级关联
+`-- after
+    +-- project_file
+    +-- schematics[] -> 原理图页面的 file / data / image
+    +-- pcbs[]       -> PCB 的 file / data / image
+    `-- boards[]     -> 原理图页面与 PCB 的板级关联
 ```
 
-- **工程**：一个设计项目。优先使用原记录中的工程标识；不把八位 case 标签猜成 UUID 前缀。
-- **设计版本**：工程的一次保存记录。同一版本可以在不同分卷中出现多次，SDK 保留这些来源观察。
-- **父版本**：只采用原资料明确给出的 `parent`。缺失字段表示未知，不按列表相邻关系补造父子边。
-- **文件出现记录**：一个文件在某个来源分卷、某条原路径上的出现，保留来源、哈希、大小和 tar 元数据。
-- **文件对象**：按原始字节 SHA-256 标识的内容。两个版本即使字节相同，版本记录和文件出现记录也不会合并消失。
-- **存储位置**：对象在哪个 ModelScope 仓库、哪个固定提交、哪个密文包、包内哪个成员。
+原理图以页面为文档单位，保留 `schematic_id`；原理图与 PCB 通过 `board_id` 关联。
+一个工程可以有多个板和多页原理图。完整工程原件保留符号、封装、字体、图片等上下文。
+`doc.file` 是该文档的原始 EPRU 记录片段，不能冒充可独立打开、已内嵌全部库资源的完整工程。
 
-例如，两个版本引用同一份字节内容，可以只存一份对象，但仍保留两条版本记录及对应的文件出现记录。
-没有版本证据的附件只关联工程，不自动分配给每个版本。
+## 文件和结构化状态
 
-Wenyon 数据集版本、原设计保存版本、ModelScope 发布提交，是三个不同层次的版本标识。
-
-## 远端目录是什么样
-
-三个主题库都可能包含自己的密文包和提交回读记录：
+`doc.file` 保留原记录字节。`doc.data` / `doc.data_file` 提供 `easyeda-v3-records/1` 格式：
 
 ```text
-runs/20261206-v1/
-+-- shards/<包ID>.tar.age
-`-- seals/<来源分卷ID>-<主题>.json
+document_id
+document_type       SCH_PAGE 或 PCB
+metadata            标题、所属原理图/板等原始 META 字段
+deleted             文档删除状态
+records[]
+  +-- header        原始记录 type / id / ticket 等
+  +-- data          对象属性
+  `-- client        来源文档块的 client
 ```
 
-公共控制文件集中在 `pcb-raw-materials`：
+同一对象按更大的 `ticket` 取有效值；同票使用较小的 `client`。
+同一时钟却有不同值会报错。文档与对象的删除记录在原件中保留，不混入当前有效状态。
+依据是[官方 V3 文件格式说明](https://github.com/easyeda/easyeda-client-cli/blob/main/easyeda-format.md)。
+
+## JSONL 格式
+
+导出格式标识为 `pcb-state-transition/1`，每行一个样本。以下为字段结构示意：
 
 ```text
-releases/20261206-v1.json             发布入口，包含状态和固定目录版本
-latest.json                         仅全量完成后发布
-runs/20261206-v1/
-+-- volumes/<来源分卷ID>.json.gz      每个分卷的文件、对象位置、关系和异常记录
-+-- completed/<来源分卷ID>.json      该分卷通过发布校验的标记
-+-- catalog-receipt.json             目录文件的大小与 SHA-256
-`-- catalog/
-    +-- entities.json                工程/文章摘要目录
-    +-- entities/<前缀>/<实体键>.json 单个实体的文件出现记录和来源事实
-    +-- objects/<前缀>.jsonl          文件对象 -> 密文包位置
-    +-- sources.json                 已完成来源分卷清单
-    `-- quality.json                 关系冲突、未解析身份、缺失引用等汇总
+schema: pcb-state-transition/1
+task: next_engineering_state
+sample_id: 稳定样本标识
+project_id: 原工程标识
+split: train | validation | test
+before / after:
+  revision_id: 版本标识
+  project_object_id: 完整原工程 SHA-256
+  project_file: projects/<hash>.epro2
+  schematics[] / pcbs[]:
+    document_id / kind / title / board_id / schematic_id
+    file: documents/<hash>.epru
+    data_file: records/<hash>.json
+    image:
+      status: available | unavailable | not_requested
+      path: images/<hash>.png          (可用时)
+      sha256 / provider / renderer      (依据图像来源)
+  boards[]: 板、原理图页面、PCB 的对应关系
+provenance:
+  release_id / catalog_revision
+  parent_is_explicit: true
+  before_observations / after_observations
 ```
 
-包内使用 `objects/<原文件SHA-256>` 保存原始字节。一个包可以包含多个工程或版本的文件，工程目录通过 manifest 还原关联。
-包按约 512 MiB 原始对象大小分组；当前内容容器为 **tar → age**，没有额外外层压缩，分卷 manifest 使用 gzip。
+所有资产路径相对 `samples.jsonl` 所在目录。
+`images="none"` 时图像状态为 `not_requested`；`images="available"` 时缺图保留 `unavailable` 及原因。
+`load_dataset` 与导出默认使用 `images="required"`，强制每端所有有效原理图页面、PCB 都有带官方渲染来源记录的图像。
+`none` 与 `available` 模式不能称作完整双模态图像训练集。
+缺图或渲染失败会排除整个版本对并继续处理，详细原因写入导出目录的 `exclusions.jsonl`。
+没有合格样本时 `build.json.state="empty"`，不生成 `samples.jsonl`；CLI 返回 2。
+文件哈希不符或非法图像等完整性错误会中止构建，标为 `failed`。
+直接迭代可用 `data.iter_samples(on_exclusion=callback)` 流式接收排除记录，避免在内存中积累全量报告。
 
-关键 manifest 字段如下：
+## 图像接口与当前缺口
 
-| 记录 | 关键字段 |
-| --- | --- |
-| 来源 | `dataset`, `version`, `path`, `sha256`, `bytes` |
-| 文件出现 | `occurrence_id`, `source_id`, `source_path`, `object_id`, `tar_metadata` |
-| 关系事实 | `kind`, `entity_id`, `metadata_object`, `metadata_path`, `json_pointer`, `data` |
-| 对象位置 | `repo_id`, `revision`, `path`, `cipher_sha256`, `cipher_bytes`, `member_path`, `object_bytes` |
+图像接口通过 `image_for(state, document)` 获取资产信息。可用结果包含 `status="available"`、PNG 路径、SHA-256 和渲染来源。
+`doc.image` 返回 Pillow RGB 图像；缺失时抛出 `ImageUnavailableError`。
 
-关系事实可以追溯到原始 JSON 的文件对象与 JSON Pointer。标准化视图不替代原始元数据文件。
+目前有两种已实现的读取方式：
 
-## 先跑固定的小样例
+1. `SourcePreviewImages`：读取原始 GIF。必须由原始帧清单明确匹配版本、工程文件哈希和文档 ID。
+   用 JSON Pointer 的数组位置定位帧，不把保存序号猜成 GIF 帧号；帧数或哈希不一致会报错。
+2. `ImageManifest`：接入已有的完整渲染结果。按工程原件哈希、文档类型、文档 ID 精确绑定，并校验图像哈希。
 
-需要 Python 3.11+、SDK 的 hub 依赖，以及已验证使用的官方 `age` 1.4.0。
-先克隆本仓库，在仓库根目录安装：
+真实固定样例的三个版本对已核验：状态由 1 页原理图/1 块 PCB 演变到 6 页原理图/4 块 PCB。
+已有 GIF 每个状态只覆盖 1 块 PCB，原理图覆盖为 0。官方客户端自动渲染尚未通过运行时验证。
+因此，当前 3 个候选版本对在默认严格模式下全部排除；完整图像导出需要经过核对的官方渲染清单。
+即便源 GIF 恰好覆盖了所有文档，也不能仅凭 GIF 存在认定它由官方 EDA 渲染。
 
-```sh
-python -m pip install -e '.[hub]'
+渲染清单结构：
+
+```json
+{
+  "schema": "pcb-rendered-images/1",
+  "images": [{
+    "project_object_id": "完整epro2的SHA256",
+    "kind": "schematic",
+    "document_id": "具体页面的ID",
+    "provider": "official-eda",
+    "path": "relative/path/to/image.png",
+    "sha256": "PNG字节哈希",
+    "renderer": {
+      "name": "lceda-pro",
+      "version": "实际客户端版本",
+      "distribution_sha256": "实际官方安装包的64位SHA256"
+    },
+    "render": {
+      "status": "success",
+      "method": "实际官方CLI或扩展API调用方式",
+      "settings": {"width": 1400}
+    }
+  }]
+}
 ```
 
-样例的发布版本与清单哈希固定在 [`releases/20261206-v1.preview.json`](../releases/20261206-v1.preview.json)。
-以下查询仅需公开元数据，实际下载内容时才需要本地解密密钥：
+PCB 使用 `kind="pcb"`；当前认可的客户端名称为 `lceda-pro`、`easyeda-pro`。
+图像路径必须在清单所在目录中，PNG 可解码且哈希匹配。缺失资产、无条目或 `status="failed"` 均视为不可用。
+SDK 校验的是发布方记录的字段、状态绑定和资产完整性；这些字段本身不能证明渲染过程真实发生。
+发布方还须保存实际调用日志、官方安装包来源与哈希并核查输出，不能给近似渲染器填一份官方标签来通过筛选。
+仅使用项目标题、文档名或时间戳匹配图像是不够的。
 
-```sh
-pcbdata list --release 20261206-v1 \
-  --release-revision 9eccb93266b431da35546910fe6009fe4306b303 \
-  --allow-incomplete
+## 配对与数据划分
 
-pcbdata history 53b750d85ef1420ab881e06197189674 \
-  --release-revision 9eccb93266b431da35546910fe6009fe4306b303 \
-  --allow-incomplete
+- 只使用明确 `parent` 边，不制造操作标签或顺序边。
+- 排除父版本缺失、父关系冲突或循环、设计文件缺失或冲突、源数据明确标为非规范的端点。
+- 默认要求前后状态均有有效原理图页面及 PCB。
+- 重复保存但字节相同的有效版本对保留；原件存储可去重。
+- 以整个工程作为 split 分组，固定哈希目标比例为 train/validation/test = 80/10/10；并非强行平衡样本数量。
+- 尚未完成跨工程复制品和分叉工程的泄漏检查，不能声称已彻底去泄漏。
 
-pcbdata view 53b750d85ef1420ab881e06197189674 \
-  --release-revision 9eccb93266b431da35546910fe6009fe4306b303 \
-  --allow-incomplete --identity /你的私密目录/密钥.txt --out ./preview
-```
+训练代码可直接使用图像，也可读取结构化记录构造图、序列或其他模型输入。
+tokenization、图像尺寸和组批方法属于模型配置；样本契约负责明确输入、目标、模态及来源。
 
-最后一条命令生成 `preview/index.html` 和本地 GIF，使用浏览器打开该 HTML 即可。
-GIF 来自原始交付；示例的第一帧是空白初始状态，后续帧展示保存状态。
-
-Python 示例还可以核对独立保存的发布清单哈希：
-
-```python
-import json
-from pathlib import Path
-from pcbdata import Dataset
-
-lock = json.loads(Path("releases/20261206-v1.preview.json").read_text())
-dataset = Dataset(
-    lock["release_id"],
-    release_revision=lock["revision"],
-    expected_release_sha256=lock["sha256"],
-    allow_incomplete=True,
-    identity="/你的私密目录/密钥.txt",
-)
-project = dataset.entities()[0]
-history = dataset.history(project["id"])
-dataset.fetch_revision(project["id"], history[-1]["version"], "./design.epro2")
-dataset.view(project["id"], "./preview")
-```
-
-全量 release 标记为 `complete` 后，可以用默认发布入口查询完整目录；SDK 默认拒绝把 `building` 当作完整发布打开。
-
-## 验证到了什么程度
-
-已完成四类源分卷抽样验证，共 2,367 个原始文件；固定小样例的四份设计文件完成了远端下载、解密和原始字节哈希比对。
-验收明细见 [`validation/small-sample-roundtrip.json`](../validation/small-sample-roundtrip.json)。
-这份早期记录核验了 HTML 结构与本地图片引用，未声称完成浏览器画面的可视化验收。
-
-每个正式分卷只有在全部对象、分卷 manifest 和完成标记上传后回读通过，才计入完成进度。
-这些校验保证交付文件的保留和传输完整性，不意味着原站点本来就没有历史缺件或异常。
-
-代码入口：[`client.py`](../src/pcbdata/client.py)、[`relations.py`](../src/pcbdata/relations.py)、
-[`catalog.py`](../src/pcbdata/catalog.py)、[`publisher.py`](../src/pcbdata/publisher.py)。
+底层包组织、密钥和 manifest 定位说明见[存储与来源文档](STORAGE.zh-CN.md)。

@@ -1,0 +1,177 @@
+{
+  "scope": "Bohrium: pinned public catalog with byte-verified original sample; source GIFs diagnostic only",
+  "code_snapshot_sha256": "d62072cae78f0e7c4f003ca615ce2845c7aaf5c887ee508a61b7fc962c43eb17",
+  "full_multimodal_image_export_verified": false,
+  "file_and_preview_export": {
+    "schema": "pcb-state-transition/1",
+    "state": "complete",
+    "samples": 3,
+    "images": "available",
+    "split": "all",
+    "split_seed": "pcb-state-transition-v1",
+    "release_id": "20261206-v1",
+    "catalog_revision": "274189d389f25287460eb7d2c972d0c6924d30e6",
+    "sdk_version": "0.2.0",
+    "image_coverage": {
+      "schematics": {
+        "documents": 27,
+        "images": 0
+      },
+      "pcbs": {
+        "documents": 17,
+        "images": 6
+      }
+    },
+    "official_multimodal_training": false,
+    "exclusions": "exclusions.jsonl",
+    "report": {
+      "root_or_unknown_parent": 1,
+      "candidate_pairs": 3,
+      "samples": 3
+    }
+  },
+  "strict_export": {
+    "schema": "pcb-state-transition/1",
+    "state": "empty",
+    "samples": 0,
+    "images": "required",
+    "split": "all",
+    "split_seed": "pcb-state-transition-v1",
+    "release_id": "20261206-v1",
+    "catalog_revision": "274189d389f25287460eb7d2c972d0c6924d30e6",
+    "sdk_version": "0.2.0",
+    "image_coverage": {
+      "schematics": {
+        "documents": 0,
+        "images": 0
+      },
+      "pcbs": {
+        "documents": 0,
+        "images": 0
+      }
+    },
+    "official_multimodal_training": false,
+    "exclusions": "exclusions.jsonl",
+    "report": {
+      "root_or_unknown_parent": 1,
+      "candidate_pairs": 3,
+      "excluded_samples": 3,
+      "not_official_eda": 3,
+      "image_unavailable": 3
+    },
+    "error_type": "NoEligibleSamplesError"
+  },
+  "rows": [
+    {
+      "sample_id": "7bd6de4380242895d4f357fdb92b910aa52cca45050e198ff7e1fdbbfb479633",
+      "quality": {
+        "both_modalities_present": true,
+        "project_bytes_unchanged": false,
+        "official_images_required": false,
+        "all_images_available": false
+      },
+      "before": {
+        "schematics": {
+          "documents": 1,
+          "images": 0
+        },
+        "pcbs": {
+          "documents": 1,
+          "images": 1
+        }
+      },
+      "after": {
+        "schematics": {
+          "documents": 5,
+          "images": 0
+        },
+        "pcbs": {
+          "documents": 3,
+          "images": 1
+        }
+      }
+    },
+    {
+      "sample_id": "15abcf6dfeae60e1b3232b52b20bc37b94e66411b2c13e3eb7115b9b82fa72d2",
+      "quality": {
+        "both_modalities_present": true,
+        "project_bytes_unchanged": false,
+        "official_images_required": false,
+        "all_images_available": false
+      },
+      "before": {
+        "schematics": {
+          "documents": 5,
+          "images": 0
+        },
+        "pcbs": {
+          "documents": 3,
+          "images": 1
+        }
+      },
+      "after": {
+        "schematics": {
+          "documents": 5,
+          "images": 0
+        },
+        "pcbs": {
+          "documents": 3,
+          "images": 1
+        }
+      }
+    },
+    {
+      "sample_id": "ba0242fbfbfc820f94baab5850278385f16298e15196fbf9397d4e04184277c8",
+      "quality": {
+        "both_modalities_present": true,
+        "project_bytes_unchanged": false,
+        "official_images_required": false,
+        "all_images_available": false
+      },
+      "before": {
+        "schematics": {
+          "documents": 5,
+          "images": 0
+        },
+        "pcbs": {
+          "documents": 3,
+          "images": 1
+        }
+      },
+      "after": {
+        "schematics": {
+          "documents": 6,
+          "images": 0
+        },
+        "pcbs": {
+          "documents": 4,
+          "images": 1
+        }
+      }
+    }
+  ],
+  "wheel": {
+    "name": "pcb_dataset_sdk-0.2.0-py3-none-any.whl",
+    "sha256": "945084c20c2879116d780cb56dab24dde208b418cf04df8d0168c8fad3bcfdb1",
+    "packaged_pin_verified": true,
+    "import_verified": true
+  },
+  "encrypted_sdk_load": {
+    "encrypted_sdk_load": "passed",
+    "candidate_pairs": 3,
+    "strict_pairs": 0,
+    "strict_report": {
+      "root_or_unknown_parent": 1,
+      "candidate_pairs": 3,
+      "excluded_samples": 3,
+      "image_unavailable": 3,
+      "not_official_eda": 3
+    },
+    "release_revision": "9eccb93266b431da35546910fe6009fe4306b303",
+    "catalog_revision": "274189d389f25287460eb7d2c972d0c6924d30e6"
+  },
+  "unit_tests": {
+    "passed": 26,
+    "official_renderer_execution_included": false
+  }
+}

@@ -1,194 +1,167 @@
 # PCB Dataset SDK
 
-**中文入口：[交付内容、数据组织与使用说明](docs/README.zh-CN.md)。**
-
-当前已实现 Python SDK、命令行、加密发布流水线，以及“原始 GIF + 版本表”的本地 HTML 预览。
-全量发布仍在进行；目前 SDK 固定预览目录只有一个工程、四个设计版本。
-已上传分卷的数量与 SDK 预览目录的规模是两回事，完整状态以 release manifest 为准。
-
-Lossless publication and research access for PCB design histories, projects,
-and raw supporting materials. Release completeness is reported by the published
-release manifest; a manifest marked `building` is not a complete dataset release.
-
-The release separates immutable file bytes from file occurrences and project
-revision relationships. Encrypted content packages live on ModelScope; public
-manifests describe provenance, quality issues and storage locations. Attachments
-remain ordinary files. Original metadata is retained alongside normalized views.
-
-Publication destinations (the full release is still being built):
-
-- [Mask2X/pcb-design-history](https://modelscope.cn/datasets/Mask2X/pcb-design-history)
-- [Mask2X/pcb-projects](https://modelscope.cn/datasets/Mask2X/pcb-projects)
-- [Mask2X/pcb-raw-materials](https://modelscope.cn/datasets/Mask2X/pcb-raw-materials)
+面向模型研究者，加载相邻设计版本，得到完整的工程状态转换：
 
 ```text
-Project
-  |
-  +--> Revision -- parent (when recorded) --> Parent revision
-  |      |
-  |      v
-  +--> File occurrence <---- Source volume + original path
-             |
-             v
-       Content object (SHA-256)
-             |
-             v
-       Public manifest locator
-       (repository + commit + shard path + member path)
-             |
-             v
-       age-encrypted shard on ModelScope
+before                              after
++-- schematics[]  原理图页面         +-- schematics[]  原理图页面
+|   +-- file / data / image          |   +-- file / data / image
+`-- pcbs[]        PCB                `-- pcbs[]        PCB
+    +-- file / data / image              +-- file / data / image
+
+          (原理图, PCB)  ------>  (原理图, PCB)
 ```
 
-Two revisions may refer to the same file object without merging their history
-records. Project attachments without version evidence are not assigned to every
-revision. Wenyon dataset versions and ModelScope release commits are distinct
-from source design revision identifiers.
+**当前已验证：版本对加载、原理图和 PCB 的文件/结构化数据访问、JSONL 导出。**
+完整双模态图像仍缺少已验证的官方渲染运行时。原始 GIF 只覆盖部分 PCB，不能作为官方渲染的证明。
+全量发布仍在进行。固定小样例包含 1 个工程、4 个版本、3 个文件/结构化状态版本对；**当前符合官方双模态图像标准的版本对为 0**。
 
-## Source audit
+## 1. 加载一条样本
 
-The pinned original indexes enumerate 702 encrypted volumes from 84 dataset
-versions, totaling 1,357,180,467,070 bytes. Index totals are not counts of unique
-design revisions. A case-summary discrepancy and ambiguous coverage fields must
-be reconciled against per-volume inventories and original revision metadata.
+需要 Python 3.11+、官方 `age` 可执行程序，以及单独取得的解密密钥。
+在仓库根目录安装 SDK：
 
 ```sh
-python -m pip install -e .
-pcbdata sources --indexes sources
-```
-
-## Research client
-
-Use Python 3.11 or later, install the hub extra, and install the official
-`age` executable (version 1.4.0 was validated with this publication's key):
-
-```sh
-python -m pip install -e '.[hub]'
-pcbdata list --release 20261206-v1
-pcbdata history PROJECT_UUID --release 20261206-v1
-pcbdata fetch PROJECT_UUID REVISION_ID --identity /private/path/key.txt --out design.epro2
-pcbdata view PROJECT_UUID --identity /private/path/key.txt --out ./preview
+python -m pip install -e '.[training]'
 ```
 
 ```python
-from pcbdata import Dataset
+from pcbdata import load_dataset
 
-dataset = Dataset("20261206-v1", identity="/private/path/key.txt")
-projects = dataset.entities()
-history = dataset.history(projects[0]["id"])
+data = load_dataset("preview", identity="/你的私密目录/密钥.txt", images="none")
+sample = next(iter(data))
+
+print(sample.before.revision_id, "->", sample.after.revision_id)
+print(sample.before.schematics[0].file)       # 原理图页面的原始记录片段
+print(sample.after.pcbs[0].data)              # PCB 的结构化状态
+print(sample.after.project_file)             # 含符号、封装等库资源的完整原工程
 ```
 
-The client rejects releases still marked `building` unless explicitly opened
-with `allow_incomplete=True` (CLI: `--allow-incomplete`). History returns each
-revision's source observations and flags conflicting parents or design hashes.
-Missing parent fields remain unknown. Original metadata bytes remain accessible
-through their object IDs. The auxiliary HTML viewer uses original GIF previews
-and an escaped revision table; it does not execute source HTML or load remote
-scripts. It is not a CAD editor or a per-action replay.
+`preview` 自动固定发布清单的版本与哈希，不需要手填存储路径。
+`load_dataset` 按需下载、解密和校验文件。一个状态可能有多页原理图、多块 PCB，因此两类属性都是列表。
+这里显式使用 `images="none"` 查看当前可用的文件/结构化状态。默认 `images="required"` 只返回两端所有页面及 PCB 均有官方渲染来源记录的样本；当前预览默认返回 0 条，可查看 `data.report`。
 
-For a reproducible run, set `release_revision` (CLI: `--release-revision`) to
-the ModelScope commit containing the desired release document. The document in
-turn pins all lookup catalogs and encrypted objects. An independently obtained
-`expected_release_sha256` can also authenticate that document.
+## 2. 一条样本里有什么
 
-The publishing process prepares up to two future source volumes concurrently
-while publishing the current volume. It authenticates each whole source, preserves original bytes and tar metadata,
-deduplicates object storage, and encrypts independently retriable packages.
-Up to four content packages are encrypted concurrently, blob transfers are
-batched, and package readbacks run concurrently. `PCB_PACKAGE_WORKERS` controls
-this bounded parallelism (1–8); original downloads remain separately bounded.
-Preparation workers download, authenticate, extract and parse their own volume;
-only the publication thread writes the shared catalog and assigns deduplicated
-object locations. `PCB_DOWNLOAD_WORKERS` controls preparation concurrency
-(1–8, default 2), with at most that many future volumes plus the current one staged.
-Covering indexes keep progress aggregation from doing random full-table lookups
-on the shared filesystem, and each completed volume computes its statistics once.
-Every uploaded package and source manifest is downloaded back and checked before
-that source is marked complete. Each object locator pins a ModelScope commit.
-Newly committed files receive bounded readback retries. For content packages,
-if a snapshot remains unreadable after a one-minute retry window, the publisher
-can create a new snapshot and verify the unchanged ciphertext there (at most
-four snapshots). Every locator pins the exact commit that passed full byte/hash
-verification. Metadata uploads have a ten-minute retry window. Hash mismatches
-do not trigger snapshot replacement. Persistent failures retain the source and
-stop publication; an upload success response alone never marks it complete.
-Source-volume completion markers and public manifests remain remotely available;
-the local SQLite catalog and progress file live on the cloud shared filesystem.
+| 属性 | 含义 |
+| --- | --- |
+| `sample.before / sample.after` | 明确父子关系的前状态与后状态 |
+| `state.schematics / state.pcbs` | 当前有效的原理图页面、PCB 文档 |
+| `state.boards` | 原理图页面与 PCB 所属板的关联 |
+| `state.project_file` | 原字节不变的完整 `.epro2` 工程 |
+| `doc.id / title / board_id` | 文档标识、标题、所属板 |
+| `doc.file` | 原字节保留的单文档 EPRU 记录片段；库上下文在完整工程中 |
+| `doc.data / data_file` | 按原记录的时钟规则解析出的结构化状态及 JSON 文件 |
+| `doc.image_info / image_file / image` | 图像状态、PNG 路径、Pillow RGB 图像；缺图时明确报错 |
 
-### Verified preview
+配对按原始 `parent` 字段建立，不按文件名、保存时间或目录相邻关系猜测。
+新增或删除页面/PCB 会反映在状态列表中；跨版本对齐应使用文档 ID 和板关系，不能直接按数组下标配对。
 
-The one-project preview in `releases/20261206-v1.preview.json` pins a release
-document and its SHA-256 independently of ModelScope's moving branch. Its four
-design files passed a download, decryption and original-byte hash comparison;
-the acceptance record is in `validation/small-sample-roundtrip.json`.
+## 3. 读取图像
+
+已有源预览可以这样读取，但它不保证覆盖所有文档：
 
 ```python
-import json
-from pathlib import Path
-from pcbdata import Dataset
+from pcbdata import load_dataset
+from pcbdata.images import SourcePreviewImages
 
-lock = json.loads(Path("releases/20261206-v1.preview.json").read_text())
-preview = Dataset(
-    lock["release_id"],
-    release_revision=lock["revision"],
-    expected_release_sha256=lock["sha256"],
-    allow_incomplete=True,
-    identity="/private/path/key.txt",
-)
-print(preview.entities())
+data = load_dataset("preview", identity="/你的私密目录/密钥.txt",
+                    renderer=SourcePreviewImages(), images="available")
+sample = next(iter(data))
+doc = sample.before.pcbs[0]
+print(doc.image_info)
+if doc.image_info["status"] == "available":
+    doc.image.save("before-pcb.png")
 ```
 
-The preview is a deliberately incomplete release. Use its recorded commit with
-`--release-revision` and add `--allow-incomplete` when opening it. The full
-publication does not become complete until all 702 source volumes pass their
-verification and the final release manifest is published.
+真实样例中，已有 GIF 对每个状态只覆盖 1 块 PCB，没有原理图图像。
+完整图像可通过 `ImageManifest` 接入按“工程文件哈希 + 文档类型 + 文档 ID”绑定的渲染结果。
+官方渲染器自动调用尚未通过验证，不能把这个接口声明为已经完成的原理图/PCB 重渲染。
+详见[图像接口和样本契约](docs/README.zh-CN.md)。
 
-Full publication has 702 expected source volumes. A preview or partially built
-catalog must not be interpreted as a complete release. Per-volume manifests
-include source discrepancies instead of silently discarding the affected files.
+拿到完整官方渲染清单后，训练入口是：
 
-## Cloud processing
+```python
+from pcbdata.images import ImageManifest
 
-The active route uses an existing authorized Bohrium development task and
-downloads individual pinned Wenyon volumes directly. Original encrypted volumes,
-publication packages and resumable state use `/trisol/output/pcb-publication` on
-its shared filesystem; the Mac is only a code and control workstation. Temporary
-extracted files use a private directory under the cloud node's `/tmp` by default
-(`PCB_STAGING_DIR` overrides it). Original encrypted source volumes, inventories
-and checkpoints remain on the shared filesystem until publication is verified.
-If node-local staging disappears, it is rebuilt from the retained source;
-unfinished legacy staging directories are reused on restart. The mounted
-dataset route is also supported by `cloud/bootstrap.py`, but is not required
-for this publication.
+data = load_dataset("preview", identity="/你的私密目录/密钥.txt",
+                    renderer=ImageManifest("rendered/images.json"))
+for sample in data:
+    input_images = [doc.image for doc in sample.before.schematics + sample.before.pcbs]
+    target_images = [doc.image for doc in sample.after.schematics + sample.after.pcbs]
+    # 按你的模型进行图像预处理、记录编码和组批
+print(data.report)
+```
 
-Four representative complete-history, baseline-history, partial-history and
-public-project volumes have been validated, covering 2,367 original files.
-Checks include ciphertext size and SHA-256, authentication of each entire age
-stream, and an inventory of original member bytes and tar metadata. Derived
-reports do not replace the original documents.
+## 4. 导出训练格式
 
-The project-authorized GPU keepalive process is supervised by the processing
-job, terminates with it, and does not generate synthetic CPU load.
-
-`cloud/direct_launcher.py` runs code from a fixed Git commit and uses an isolated
-publication workspace. The launcher reads a personal Config Vault
-group in-process; credential values never appear in remote exec arguments.
-Additional Python dependencies go into the publication workspace, leaving
-existing development environments unchanged. Never add credentials or raw
-data to this repository.
-
-Dispatch and inspect a detached run from an authenticated controller:
+先导出两类文档的文件与结构化 JSON：
 
 ```sh
-python cloud/dispatch.py --job JOB_ID --vault-group VAULT_GROUP_ID --mode publish
-python cloud/status.py --job JOB_ID
+pcbdata export-pairs --release preview --identity /你的私密目录/密钥.txt --images none --out ./training-preview
 ```
 
-Use `--bohr /path/to/bohr` if it is not on PATH. `VOUCH_CONFIG_DIR` can select an
-isolated authenticated controller profile. A successful launcher start is not
-completion: inspect `source_states`, `last_exported_release.state` and the
-702-volume target. Re-dispatching while the workspace is locked reports the
-existing run; after a failure, verified completed sources are skipped.
+```text
+training-preview/
++-- samples.jsonl     每行一个 before -> after 样本
++-- projects/         完整工程原件
++-- documents/        原理图页面、PCB 的原始记录片段
++-- records/          解析后的文档状态 JSON
++-- images/           启用图像导出时的 PNG
++-- exclusions.jsonl  被排除版本对及具体文档、原因
+`-- build.json        构建状态、筛选计数和固定数据版本
+```
 
-Source data rights and attribution are preserved; the code repository does not
-assign a new license to third-party source files.
+有完整渲染清单后，严格导出双模态图像：
+
+```sh
+pcbdata export-pairs --release preview --identity /你的私密目录/密钥.txt --image-manifest ./rendered/images.json --images required --out ./training-with-images
+```
+
+缺图、渲染失败、非官方预览或渲染来源记录不完整时，排除整个版本对并写入 `exclusions.jsonl`，继续处理其余样本。
+若全部被排除，`build.json` 标为 `empty`，命令退出码为 2，不生成 `samples.jsonl`；文件哈希不符等完整性错误则让构建失败。
+模型训练时以 `before` 为输入、`after` 为监督目标，训练代码按模型选择记录编码、图像预处理和组批方式。
+
+## 5. 使用全量数据与划分
+
+全量 release 标记为 `complete` 后，使用同一个入口：
+
+```python
+data = load_dataset("20261206-v1", identity="/你的私密目录/密钥.txt", split="train",
+                    renderer=ImageManifest("rendered/images.json"))
+```
+
+`train / validation / test` 按工程 ID 的固定哈希划分，目标比例 80/10/10。
+同工程的所有版本对属于同一集合；这不等于已完成跨工程复制品、分叉工程的去泄漏检查。
+小样例只有一个工程，请使用默认的 `split="all"`。
+
+默认排除父版本未知/缺失、循环父关系、设计文件缺失或冲突、源数据明确标为非规范、任一端缺少原理图或 PCB 的样本。
+遍历后可通过 `data.report` 查看筛选计数；原始文件仍可通过底层 `Dataset` 访问。
+这是工程状态转换数据，原生逐次操作指令并非已提供的监督标签。
+
+```text
+公开 ModelScope 密文 + manifest
+              |
+              v  SDK 本地解密、校验
+       原始工程与明确 parent 边
+              |
+              v  解析完整前/后状态 + 匹配官方渲染结果
+       (SCH pages[], PCBs[]) -> (SCH pages[], PCBs[])
+              |
+              +-- 图像齐全、来源完整 --> samples.jsonl + assets
+              `-- 缺图或来源不符     --> exclusions.jsonl
+
+原始层始终完整保留，筛选只作用于训练视图。
+```
+
+## 文档与数据入口
+
+- [样本契约、图像接口和质量规则](docs/README.zh-CN.md)
+- [官方渲染实测、当前缺口及候选路线](docs/RENDERING.zh-CN.md)
+- [底层存储与来源关系](docs/STORAGE.zh-CN.md)
+- [发布流水线与运维说明](docs/ARCHIVE.md)
+- [固定预览版本](releases/20261206-v1.preview.json)
+- [真实样例导出、严格筛选及安装包验证结果](validation/training-pairs-preview.json)
+- ModelScope：[设计历史](https://modelscope.cn/datasets/Mask2X/pcb-design-history)、[工程资料](https://modelscope.cn/datasets/Mask2X/pcb-projects)、[辅助原件与发布索引](https://modelscope.cn/datasets/Mask2X/pcb-raw-materials)
+
+原件、附件及已有来源/权利声明保留。训练视图是可重建的派生层，内容包仍加密存放，底层 manifest 负责定位和追溯。

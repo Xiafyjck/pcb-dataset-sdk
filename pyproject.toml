@@ -4,16 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pcb-dataset-sdk"
-version = "0.1.0"
+version = "0.2.0"
 description = "Lossless PCB dataset catalog, encrypted packaging and research access"
 requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
 hub = ["modelscope-hub==0.7.2"]
+training = ["modelscope-hub==0.7.2", "Pillow>=10"]
 
 [project.scripts]
 pcbdata = "pcbdata.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+pcbdata = ["preview.json"]

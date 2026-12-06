@@ -1,0 +1,10 @@
+{
+  "release_id": "20261206-v1",
+  "state": "building",
+  "scope": "one-volume preview snapshot",
+  "repo_id": "Mask2X/pcb-raw-materials",
+  "revision": "9eccb93266b431da35546910fe6009fe4306b303",
+  "path": "releases/20261206-v1.json",
+  "sha256": "88fdab8666156c167fa1f68ba28747032257e1fc7aec3cbe03cbb1959b0eca33",
+  "bytes": 1015
+}

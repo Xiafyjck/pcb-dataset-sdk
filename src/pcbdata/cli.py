@@ -9,6 +9,18 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     source = commands.add_parser("sources", help="Verify and enumerate original source volumes")
     source.add_argument("--indexes", required=True)
+    training = commands.add_parser("export-pairs", help="Export (schematics, PCBs) -> (schematics, PCBs) training samples")
+    training.add_argument("--release", default="preview")
+    training.add_argument("--release-revision", default="master")
+    training.add_argument("--identity", required=True)
+    training.add_argument("--cache-dir")
+    training.add_argument("--age", default="age")
+    training.add_argument("--split", choices=["all", "train", "validation", "test"], default="all")
+    training.add_argument("--images", choices=["required", "available", "none"], default="required")
+    images = training.add_mutually_exclusive_group()
+    images.add_argument("--image-manifest")
+    images.add_argument("--source-previews", action="store_true")
+    training.add_argument("--out", required=True)
     for name in ("list", "history", "fetch", "object", "view"):
         command = commands.add_parser(name)
         command.add_argument("--release", default="20261206-v1")
@@ -29,6 +41,17 @@ def main():
     if args.command == "sources":
         for row in source_volumes(args.indexes):
             print(json.dumps(row, ensure_ascii=False))
+        return
+    if args.command == "export-pairs":
+        from .training import load_dataset, NoEligibleSamplesError
+        from .images import SourcePreviewImages, ImageManifest
+        renderer = ImageManifest(args.image_manifest) if args.image_manifest else SourcePreviewImages() if args.source_previews else None
+        data = load_dataset(args.release, identity=args.identity, cache_dir=args.cache_dir, age=args.age,
+                            split=args.split, renderer=renderer, release_revision=args.release_revision, images=args.images)
+        try:
+            print(data.export(args.out))
+        except NoEligibleSamplesError as error:
+            parser.exit(2, f"{error}: {args.out}\n")
         return
     dataset = Dataset(args.release, args.cache_dir, args.identity, args.age,
                       allow_incomplete=args.allow_incomplete, release_revision=args.release_revision)
