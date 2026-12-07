@@ -1,47 +1,66 @@
-# GitHub 首页介绍视频
+# SDK 实际操作演示
 
-[观看 / 下载 MP4](pcb-dataset-intro.zh-CN.mp4) · [中文字幕](intro.zh-CN.srt) · [八镜头预览](intro-contact-sheet.jpg)
+[观看 / 下载 MP4](pcb-dataset-intro.zh-CN.mp4) · [真实执行日志](demo-transcript.txt) · [机器可读日志](demo-session.json) · [画面总览](intro-contact-sheet.jpg)
 
-70 秒，1280 × 720，24 fps，H.264 / yuv420p，静音，中文字幕已嵌入画面。介绍固定 `preview` 的使用流程，不包含动态全量发布进度。
+100 秒，1600 × 900，24 fps，H.264，静音。直接展示实际操作与结果：加载版本对、查看父子关系、访问文件 / 结构化数据 / 图像、保存真实 PNG，再导出并读取 JSONL。
 
-本片只有代码、字段和泛化流程示意。没有使用解密后的设计图片、原件或密钥，也没有把示意画面当作真实 EDA 渲染结果。
+这是**真实执行日志的终端回放，加上实际产物展示**，不是桌面屏幕录制。命令、输出、退出码和耗时由 [capture_demo.py](capture_demo.py) 实际执行并记录；[build_demo.py](build_demo.py) 读取记录生成画面，不伪造 SDK 输出。代码分段显现和结果停留时间经过编辑以便阅读，加载及 CLI 导出的真实等待均保留。
 
-## 文字脚本
+**本次使用已经下载并验证的本地缓存。** 加载耗时 4.080 秒、CLI 导出耗时 5.434 秒，只说明这次固定预览的缓存读取与导出速度，不代表首次下载耗时，更不代表全量数据能在数秒内下载。首次使用需要下载相应密文与图像包；该过程没有在本片中计时。
 
-| 时间 | 画面 | 字幕 |
+## 实际操作与结果
+
+| 视频时间 | 实际操作 | 本次真实结果 |
 | --- | --- | --- |
-| 00:00–00:07 | 工程状态转换；`before -> after` | 面向模型研究者：学习完整工程从前状态到后状态的变化。 |
-| 00:07–00:16 | 4 个保存版本、3 个明确父子版本对 | 按原始 parent 配对保存快照，不把保存历史当作逐步操作指令。 |
-| 00:16–00:27 | 安装 SDK，`load_dataset("preview", identity="/path/to/key.txt")` | 先安装 Python SDK，再用本地密钥加载固定预览。 |
-| 00:27–00:37 | 两端都有 `schematics[]` / `pcbs[]`，每文档有 `file / data / image` | 原理图可以有多页，PCB 可以有多块；每份文档都有文件、数据与图像接口。 |
-| 00:37–00:46 | 官方 EDA 来源；固定预览 28 份文档：17 原理图 + 11 PCB | 固定预览已覆盖 28 份文档；严格模式下，缺图版本对会被排除并记录原因。 |
-| 00:46–00:56 | `pcbdata export-pairs`；JSONL、资源文件与排除报告 | 一行 JSONL 对应一个前后状态对；模型侧自行选择编码、图像处理和组批。 |
-| 00:56–01:04 | GitHub 公开 SDK；ModelScope 密文；本机密钥解密 | SDK 公开，内容加密存放；向维护者私下领取一次密钥，无需资格审核。 |
-| 01:04–01:10 | 从 `preview` 开始，阅读 README | 先运行 preview，再连接你的训练流程。完整用法与数据入口见 README。 |
+| 00:00–00:12 | `load_dataset("preview", identity=os.environ["PCB_DATASET_KEY"], ...)`，遍历数据 | 3 个通过严格图像条件的训练版本对；耗时 4.080 秒 |
+| 00:12–00:20 | 读取 `sample.record()`、`before`、`after` | `parent_is_explicit=True`；首对为 1 原理图 / 1 PCB → 5 原理图 / 3 PCB |
+| 00:20–00:32 | 读取 `doc.file`、`doc.data`、`doc.image` | 原理图 `822_1`：503,573 字节 EPRU、1,908 条记录、1600 × 1174 RGB；PCB6：1,899,705 字节、6,158 条记录、737 × 608 RGB |
+| 00:32–00:40 | 对前后状态执行 `doc.image.save(target)` | 实际保存 4 张 PNG，输出文件名、文档名和尺寸 |
+| 00:40–00:54 | 打开刚保存的 PNG | 前后工程状态对比 4 秒；随后原理图、PCB 各以大画面显示 5 秒 |
+| 00:54–01:08 | 用文档 ID 集合找出最后一对的新增文档，保存并打开 | 原理图 5 → 6，新增 `c33509da30b35caa`；PCB 3 → 4，新增 `2fc268733bf8871c`；分别显示新增文档的大图 |
+| 01:08–01:18 | `python3.13 -m pcbdata.cli export-pairs ...` | 新建 `training-preview/samples.jsonl`；实际耗时 5.434 秒，退出码 0 |
+| 01:18–01:30 | 读取实际 JSONL 与输出目录 | 3 行样本、4 个完整工程、15 份文档片段、15 个结构化 JSON、17 张去重 PNG、0 行排除记录 |
+| 01:30–01:40 | 打开首行样本中的文档字段，检查图像路径 | 显示原件、JSON 和图像的真实相对路径；`image exists=True`，`build state=complete` |
 
-图像覆盖数字按四个版本中的文档计数；28 份文档对应 17 张去重 PNG。固定预览的通过不代表整批原件或全量官方图像已经完成。原始文件和来源关系保持不变，训练视图筛选不删除原件。
+首对的图像并排展示的是**工程状态**，各端取首份文档，并不把不同文档 ID 声称为同一文档修改。初始空页 / 空 PCB 是来源明确记录的有效初始状态，只短暂展示。最后一对的新增文档则通过 ID 差集识别。
 
-## 复现
+完整 JSONL 和工程原件留在本地演示工作目录，不随视频公开上传。仓库只包含已获授权展示的 6 张 SDK 保存图像、执行日志与生成器；解密密钥、token 及真实私密路径没有入画或进入日志。
 
-使用 Python 3.11+、Pillow 与支持 `libx264` 的 FFmpeg。生成器不读取数据集、不调用 SDK、不访问密钥，也不访问网络。
+## 样例来源与署名
 
-字体采用 [Noto Sans CJK SC](https://github.com/notofonts/noto-cjk/tree/main/Sans) 与 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)，均使用 SIL Open Font License 1.1。字体文件没有打包进本仓库。可从各自官方仓库取得 `NotoSansCJKsc-Regular.otf` 和 `JetBrainsMono-Regular.ttf`，然后在仓库根目录运行：
+本片所示工程为 **[量子存储 硬盘盒](https://oshwhub.com/bruceyuchiqing/quantum-storage-hard-disk-box)**，工程 UUID 为 `53b750d85ef1420ab881e06197189674`。来源页面账号为 **bruceyuchiqing**，取自原始元数据提供的 URL；该快照没有单独的作者显示名字段，因此不推测作者姓名。
+
+原始 `revisions.json` 的 `/project` 声明 **[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)**。本目录中的演示视频、封面及样例图像沿用此许可；SDK 代码的许可见仓库根目录。来源元数据对象、固定 catalog 版本及署名依据记录于 [demo-attribution.json](demo-attribution.json)。
+
+图像由官方嘉立创 EDA `4.1.126` 渲染，经 SDK `doc.image` 读取为 RGB，再由 `image.save` 保存。视频进行等比缩放、并排编排并添加操作标签，没有合成或重绘电路内容。图像原文件及 SHA-256 保存在日志中，可与 [demo-images](demo-images) 核验。
+
+## 复现实际执行
+
+先按仓库根 README 安装 SDK、训练依赖与 `age`。密钥仍由维护者私下交付，不在仓库中；将配置放进环境变量，不要把真实值写入公开终端录制或日志。
 
 ```sh
-python -m pip install Pillow
-python docs/media/build_intro.py \
+# PCB_DATASET_KEY：密钥文件路径
+# PCB_DATASET_CACHE：SDK 缓存路径
+# AGE_BIN：age 可执行程序路径
+# 运行前在私密环境中设置以上变量；不会输出它们的值。
+
+python docs/media/capture_demo.py \
+  --work /path/to/new-private-demo-work \
+  --out docs/media
+```
+
+每次使用新的 `--work` 目录，确保 CLI 真正创建导出结果。完整原始日志保存在工作目录 `raw-session.json`；公开日志会替换意外出现的配置路径，并记录替换次数。此次成功录制的路径替换计数为空，即命令输出原本就没有暴露配置路径。第一次制作尝试在最后读取构建状态时使用了错误字段名 `status`；修正为实际字段 `state` 后，从头重跑了本次展示的全部步骤。没有把失败输出改成成功输出。
+
+## 复现回放视频
+
+回放生成器只读取已捕获日志与 PNG，不运行 SDK、不联网、不读取密钥。依赖 Pillow、支持 `libx264` 的 FFmpeg，以及 [Noto Sans CJK SC](https://github.com/notofonts/noto-cjk/tree/main/Sans) / [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) 字体。两种字体均为 SIL Open Font License 1.1；字体文件未打包进仓库。
+
+```sh
+python docs/media/build_demo.py \
   --font /path/to/NotoSansCJKsc-Regular.otf \
   --mono-font /path/to/JetBrainsMono-Regular.ttf
 ```
 
-`--stills-only` 只生成封面、镜头总览、时间轴和字幕。视频按帧直接写入 FFmpeg，不落地大量中间帧；本次生成参数和字体哈希见 [intro-build.json](intro-build.json)。
+使用 `--stills-only` 只生成封面、联系表、字幕和时间轴。画面直接写入 FFmpeg，不落地逐帧临时图片。[构建参数](intro-build.json) · [视频时间轴](intro-timeline.json) · [SRT](intro.zh-CN.srt) · [验证记录](intro-validation.json)
 
-本次成片为 1,139,712 字节，封面为 67,354 字节。FFprobe 确认时长 70 秒、1,680 帧；全片解码无错误，`moov` 位于视频数据之前以支持尽早播放。已检查全部镜头静帧及从 MP4 解码的代码页、资源页。[验证记录](intro-validation.json)
-
-## GitHub 展示方式
-
-首页采用普通 Markdown 图片链接：封面指向仓库中的 MP4。点击后可查看视频文件页面或下载播放；不依赖 README 对任意 `<video>` 标签的支持。
-
-GitHub 官方附件文档建议 H.264 以获得较好的浏览器兼容性，并列出了不同账号计划的附件大小限制；本片小于 10 MB。[GitHub 附件文档](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files)
-
-如果之后需要 GitHub 托管的内嵌播放器，可使用平台附件上传产生的链接；官方 CLI 文档描述了在 issue / PR / 评论中上传和嵌入视频的方式。本次没有为获取附件链接而创建帖子或评论。[GitHub CLI 附件文档](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli)
+首页使用封面指向仓库 MP4 的普通链接，不假设 README 支持任意 `<video>` 标签；GitHub 官方建议使用 H.264 提高浏览器兼容性。[GitHub 附件文档](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files)

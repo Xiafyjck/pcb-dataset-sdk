@@ -1,0 +1,158 @@
+## 加载固定预览
+
+import os, json
+from pathlib import Path
+from pcbdata import load_dataset
+
+data = load_dataset(
+    "preview", identity=os.environ["PCB_DATASET_KEY"],
+    cache_dir=os.environ["PCB_DATASET_CACHE"],
+    age=os.environ["AGE_BIN"],
+)
+pairs = list(data)
+print("verified training pairs:", len(pairs))
+
+verified training pairs: 3
+
+[exit=0; elapsed=4.080s]
+
+## 检查明确父子关系
+
+sample = pairs[0]
+record = sample.record(images="required")
+print("parent_is_explicit:", record["provenance"]["parent_is_explicit"])
+for side in ("before", "after"):
+    state = getattr(sample, side)
+    print(side, state.revision_id)
+    print("  schematics:", len(state.schematics), "pcbs:", len(state.pcbs))
+
+parent_is_explicit: True
+before 12d2053f14514f4c91933ec48ff1deaf
+  schematics: 1 pcbs: 1
+after 16f0c8d12dfb4eaba18d206a5ffef665
+  schematics: 5 pcbs: 3
+
+[exit=0; elapsed=0.185s]
+
+## 读取真实文档属性
+
+sch = sample.after.schematics[0]
+pcb = sample.after.pcbs[0]
+for doc in (sch, pcb):
+    print(doc.kind, doc.title, doc.id)
+    print("  file:", doc.file.suffix, doc.file.stat().st_size, "bytes")
+    print("  data:", doc.data["schema"], len(doc.data["records"]), "records")
+    print("  image:", doc.image.mode, doc.image.size)
+
+schematic 822_1 8c44556cacef3e74
+  file: .epru 503573 bytes
+  data: easyeda-v3-records/1 1908 records
+  image: RGB (1600, 1174)
+pcb PCB6 d0f0df7b9100f05e
+  file: .epru 1899705 bytes
+  data: easyeda-v3-records/1 6158 records
+  image: RGB (737, 608)
+
+[exit=0; elapsed=0.134s]
+
+## 保存并查看前后状态图像
+
+Path("images").mkdir(exist_ok=True)
+for side in ("before", "after"):
+    state = getattr(sample, side)
+    for kind, doc in (("schematic", state.schematics[0]), ("pcb", state.pcbs[0])):
+        target = Path("images") / f"{side}-{kind}.png"
+        doc.image.save(target)
+        print(target, doc.title, doc.image.size)
+
+images/before-schematic.png P1 (1600, 1142)
+images/before-pcb.png PCB1 (737, 608)
+images/after-schematic.png 822_1 (1600, 1174)
+images/after-pcb.png PCB6 (737, 608)
+
+[exit=0; elapsed=0.111s]
+
+## 查看最后一对新增的文档
+
+last = pairs[-1]
+for group in ("schematics", "pcbs"):
+    before = getattr(last.before, group)
+    after = getattr(last.after, group)
+    old_ids = {doc.id for doc in before}
+    print(group, len(before), "->", len(after))
+    for doc in after:
+        if doc.id not in old_ids:
+            target = Path("images") / f"added-{doc.kind}.png"
+            doc.image.save(target)
+            print("  added:", doc.id, doc.title, "->", target)
+
+schematics 5 -> 6
+  added: c33509da30b35caa P1 -> images/added-schematic.png
+pcbs 3 -> 4
+  added: 2fc268733bf8871c PCB1_5 -> images/added-pcb.png
+
+[exit=0; elapsed=0.047s]
+
+## 运行真实 CLI 导出
+
+python3.13 -m pcbdata.cli export-pairs --release preview \
+  --identity "$PCB_DATASET_KEY" --cache-dir "$PCB_DATASET_CACHE" \
+  --age "$AGE_BIN" --out ./training-preview
+
+training-preview/samples.jsonl
+
+[exit=0; elapsed=5.434s]
+
+## 打开实际 JSONL 结果
+
+root = Path("training-preview")
+rows = [json.loads(line) for line in (root / "samples.jsonl").read_text().splitlines()]
+build = json.loads((root / "build.json").read_text())
+print("samples.jsonl:", len(rows), "training pairs")
+for folder in ("projects", "documents", "records", "images"):
+    print(folder + "/:", len(list((root / folder).iterdir())), "files")
+print("exclusions.jsonl:", len((root / "exclusions.jsonl").read_text().splitlines()), "rows")
+row = rows[0]
+print(json.dumps({
+    "task": row["task"],
+    "before": row["before"]["revision_id"],
+    "after": row["after"]["revision_id"],
+    "parent_is_explicit": row["provenance"]["parent_is_explicit"],
+    "all_images_available": row["quality"]["all_images_available"],
+}, indent=2))
+
+samples.jsonl: 3 training pairs
+projects/: 4 files
+documents/: 15 files
+records/: 15 files
+images/: 17 files
+exclusions.jsonl: 0 rows
+{
+  "task": "next_engineering_state",
+  "before": "12d2053f14514f4c91933ec48ff1deaf",
+  "after": "16f0c8d12dfb4eaba18d206a5ffef665",
+  "parent_is_explicit": true,
+  "all_images_available": true
+}
+
+[exit=0; elapsed=0.008s]
+
+## 每份文档可追溯到原件与图像
+
+doc = rows[0]["after"]["schematics"][0]
+print(json.dumps({key: doc[key] for key in ("document_id", "title", "file", "data_file")}, indent=2))
+print("image path:", doc["image"]["path"])
+print("image exists:", (root / doc["image"]["path"]).is_file())
+print("build state:", build["state"])
+
+{
+  "document_id": "8c44556cacef3e74",
+  "title": "822_1",
+  "file": "documents/2aeba59011e423f1cf10ab417515aa5a0dd72446130142f65bd6078521307fdb.epru",
+  "data_file": "records/d6046dfb580e5cdca37f268b4a9c2ef2ce154559e1acbc291bfed50ecbf70f3b.json"
+}
+image path: images/337a1afeda3334d933b526755fa68933ad0d67fc0a5975563231580f7edadf42.png
+image exists: True
+build state: complete
+
+[exit=0; elapsed=0.000s]

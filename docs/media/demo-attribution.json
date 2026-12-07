@@ -1,0 +1,16 @@
+{
+  "schema": "pcb-demo-attribution/1",
+  "project_id": "53b750d85ef1420ab881e06197189674",
+  "project_name": "量子存储 硬盘盒",
+  "source_url": "https://oshwhub.com/bruceyuchiqing/quantum-storage-hard-disk-box",
+  "source_account_from_url": "bruceyuchiqing",
+  "author_display_name": null,
+  "author_note": "Original project metadata provides a source URL but no separate author display-name field; source account is taken from that URL.",
+  "license_declared_in_source": "CC BY-NC-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "source_metadata_object_sha256": "01c5a22fbb6c0c9d52bbcda05de327b016be640e09124239bd130ebb5030d079",
+  "source_metadata_json_pointer": "/project",
+  "catalog_revision": "274189d389f25287460eb7d2c972d0c6924d30e6",
+  "derivation": "Official EDA 4.1.126 renders returned by SDK, converted to RGB by doc.image and saved using image.save. Video rescales and arranges the PNGs with captions; no circuit details were synthesized or edited.",
+  "public_preview_authorized": true
+}

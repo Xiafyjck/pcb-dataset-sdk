@@ -1,50 +1,65 @@
 [
   {
     "start_seconds": 0,
-    "end_seconds": 7,
-    "title": "工程状态转换",
-    "subtitle": "面向模型研究者：学习完整工程从前状态到后状态的变化。"
+    "end_seconds": 12,
+    "capture_step": "load",
+    "subtitle": "加载固定预览；本次实际耗时 4.080 秒。",
+    "editing": "Code/output revealed for readability; load/export waiting retained; no fabricated output"
   },
   {
-    "start_seconds": 7,
-    "end_seconds": 16,
-    "title": "明确的版本关系",
-    "subtitle": "按原始 parent 配对保存快照，不把保存历史当作逐步操作指令。"
+    "start_seconds": 12,
+    "end_seconds": 20,
+    "capture_step": "relations",
+    "subtitle": "检查明确父子关系；本次实际耗时 0.185 秒。",
+    "editing": "Code/output revealed for readability; load/export waiting retained; no fabricated output"
   },
   {
-    "start_seconds": 16,
-    "end_seconds": 27,
-    "title": "一次加载，按需取用",
-    "subtitle": "先安装 Python SDK，再用本地密钥加载固定预览。"
+    "start_seconds": 20,
+    "end_seconds": 32,
+    "capture_step": "attributes",
+    "subtitle": "读取真实文档属性；本次实际耗时 0.134 秒。",
+    "editing": "Code/output revealed for readability; load/export waiting retained; no fabricated output"
   },
   {
-    "start_seconds": 27,
-    "end_seconds": 37,
-    "title": "同一接口，两种设计模态",
-    "subtitle": "原理图可以有多页，PCB 可以有多块；每份文档都有文件、数据与图像接口。"
+    "start_seconds": 32,
+    "end_seconds": 40,
+    "capture_step": "save_images",
+    "subtitle": "保存并查看前后状态图像；本次实际耗时 0.111 秒。",
+    "editing": "Code/output revealed for readability; load/export waiting retained; no fabricated output"
   },
   {
-    "start_seconds": 37,
-    "end_seconds": 46,
-    "title": "图像来自官方 EDA",
-    "subtitle": "固定预览已覆盖 28 份文档；严格模式下，缺图版本对会被排除并记录原因。"
+    "start_seconds": 40,
+    "end_seconds": 54,
+    "capture_step": "compare",
+    "subtitle": "查看 SDK 保存的前后状态图像，随后分别放大原理图与 PCB。",
+    "editing": "Code/output revealed for readability; load/export waiting retained; no fabricated output"
   },
   {
-    "start_seconds": 46,
-    "end_seconds": 56,
-    "title": "导出可训练的版本对",
-    "subtitle": "一行 JSONL 对应一个前后状态对；模型侧自行选择编码、图像处理和组批。"
+    "start_seconds": 54,
+    "end_seconds": 68,
+    "capture_step": "added",
+    "subtitle": "通过文档 ID 找到真正新增的原理图与 PCB，并打开它们。",
+    "editing": "Code/output revealed for readability; load/export waiting retained; no fabricated output"
   },
   {
-    "start_seconds": 56,
-    "end_seconds": 64,
-    "title": "资源怎样拿到",
-    "subtitle": "SDK 公开，内容加密存放；向维护者私下领取一次密钥，无需资格审核。"
+    "start_seconds": 68,
+    "end_seconds": 78,
+    "capture_step": "export",
+    "subtitle": "运行真实 CLI 导出；本次实际耗时 5.434 秒。",
+    "editing": "Code/output revealed for readability; load/export waiting retained; no fabricated output"
   },
   {
-    "start_seconds": 64,
-    "end_seconds": 70,
-    "title": "从固定预览开始",
-    "subtitle": "先运行 preview，再连接你的训练流程。完整用法与数据入口见 README。"
+    "start_seconds": 78,
+    "end_seconds": 90,
+    "capture_step": "jsonl",
+    "subtitle": "打开实际 JSONL 结果；本次实际耗时 0.008 秒。",
+    "editing": "Code/output revealed for readability; load/export waiting retained; no fabricated output"
+  },
+  {
+    "start_seconds": 90,
+    "end_seconds": 100,
+    "capture_step": "jsonl_paths",
+    "subtitle": "每份文档可追溯到原件与图像；本次实际耗时 0.000 秒。",
+    "editing": "Code/output revealed for readability; load/export waiting retained; no fabricated output"
   }
 ]

@@ -1,7 +1,7 @@
 {
-  "schema": "pcb-sdk-intro-video-validation/1",
+  "schema": "pcb-sdk-demo-video-validation/2",
   "artifact": "pcb-dataset-intro.zh-CN.mp4",
-  "sha256": "0c3797ca407f456a7c7dae6b9a2fa0bec17ac057e22cf95fbc1657ea6da46f65",
+  "sha256": "35e2869e4d5b6f5baa5890c33ce8e2d31af89459480c320b792cdd528940e821",
   "ffprobe": {
     "programs": [],
     "stream_groups": [],
@@ -9,17 +9,17 @@
       {
         "codec_name": "h264",
         "profile": "High",
-        "width": 1280,
-        "height": 720,
+        "width": 1600,
+        "height": 900,
         "pix_fmt": "yuv420p",
         "r_frame_rate": "24/1",
-        "duration": "70.000000",
-        "nb_frames": "1680"
+        "duration": "100.000000",
+        "nb_frames": "2400"
       }
     ],
     "format": {
-      "duration": "70.000000",
-      "size": "1139712"
+      "duration": "100.000000",
+      "size": "2916295"
     }
   },
   "full_decode": {
@@ -35,41 +35,55 @@
     {
       "type": "moov",
       "offset": 32,
-      "bytes": 21039
+      "bytes": 29773
     },
     {
       "type": "free",
-      "offset": 21071,
+      "offset": 29805,
       "bytes": 8
     },
     {
       "type": "mdat",
-      "offset": 21079,
-      "bytes": 1118633
+      "offset": 29813,
+      "bytes": 2886482
     }
   ],
   "faststart": true,
-  "poster_bytes": 67354,
+  "poster_bytes": 298648,
+  "capture_integrity": {
+    "raw_log_sha256_matched": true,
+    "all_steps_equal_private_raw_log": true,
+    "path_redactions": {},
+    "all_steps_exit_zero": true,
+    "image_hashes_matched": 6,
+    "capture_script_sha256": "dc5c846a4e91448b7088ebd8edb55839a46bd7a06dbffb6ae4dca01c235ce223"
+  },
   "visual_inspection": {
-    "all_scene_stills": 8,
+    "contact_sheet_frames": 12,
     "decoded_video_frames_seconds": [
-      20,
-      60
+      30,
+      62,
+      98
     ],
     "observations": [
-      "Chinese and code text readable at 1280x720",
-      "No clipped cards or overlapping content",
-      "Captions burned into the picture; separate SRT supplied"
+      "Real document file/data/image properties readable",
+      "Actual schematic/PCB PNGs shown with filenames and attribution",
+      "JSONL paths and complete export state readable",
+      "No private paths or secret values visible"
     ]
   },
-  "public_content_review": {
-    "inputs": "Only programmatically drawn text and shapes; font files supplied explicitly. No dataset reads.",
-    "secret_pattern_scan": "No credential patterns or local private paths found in media sources or README.",
-    "release_claim": "Fixed preview only; no full-corpus completion claims."
+  "privacy_scan": {
+    "files_scanned": 19,
+    "credential_or_private_path_matches": []
+  },
+  "scope": {
+    "cache_mode": "Existing verified local preview cache; not first download or full-corpus download timing",
+    "replay_mode": "Actual SDK/CLI command/output replay; not desktop screen recording",
+    "sample_scope": "One preview project, four saved states, three explicit-parent pairs",
+    "all_dataset_complete_claim": false
   },
   "github": {
-    "mode": "README poster plus relative MP4 link",
-    "public_page_playback_verified": false,
-    "note": "Local artifact validated; publication handled by parent agent."
+    "publication_verified": false,
+    "note": "Parent agent handles publication after review"
   }
 }

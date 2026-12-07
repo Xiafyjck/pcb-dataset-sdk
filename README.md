@@ -16,13 +16,13 @@ before                              after
 原件与图像都以加密包存放在 ModelScope，SDK 用同一把本地密钥解密。官方嘉立创 EDA `4.1.126` 生成图像，记录客户端版本、字体、时区和文件哈希。
 全量原件仍在分卷发布；全量渲染队列尚未接入。小样例通过不表示整批数据已经完成。
 
-## 70 秒了解用法
+## 100 秒实际操作演示
 
-[![播放 PCB Dataset SDK 中文介绍：版本对、加载、图像与训练导出](docs/media/intro-poster.png)](docs/media/pcb-dataset-intro.zh-CN.mp4)
+[![播放实际 SDK 操作：读取版本对、保存真实原理图和 PCB、导出 JSONL](docs/media/intro-poster.png)](docs/media/pcb-dataset-intro.zh-CN.mp4)
 
-[观看 / 下载视频（MP4）](docs/media/pcb-dataset-intro.zh-CN.mp4) · [字幕与文字脚本](docs/media/README.md)
+[观看 / 下载视频（MP4）](docs/media/pcb-dataset-intro.zh-CN.mp4) · [真实命令与输出](docs/media/demo-transcript.txt) · [演示说明与样例署名](docs/media/README.md)
 
-介绍固定预览的 Python SDK、双模态版本对和 JSONL 导出。视频使用代码与流程示意，无真实设计画面；密钥仍需私下领取。
+实际运行 `load_dataset`、查看父子关系和文档属性、保存并打开真实原理图 / PCB，再用 CLI 导出 3 行 JSONL 和资源文件。视频为真实执行日志回放及实际产物展示，非屏幕录制；使用已有缓存，所示耗时不代表首次或全量下载。密钥仍需私下领取。
 
 ## 1. 加载一条样本
 

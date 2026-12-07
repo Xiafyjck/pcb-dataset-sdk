@@ -1,16 +1,18 @@
 {
   "file": "pcb-dataset-intro.zh-CN.mp4",
-  "bytes": 1139712,
-  "sha256": "0c3797ca407f456a7c7dae6b9a2fa0bec17ac057e22cf95fbc1657ea6da46f65",
-  "duration_seconds": 70,
+  "sha256": "35e2869e4d5b6f5baa5890c33ce8e2d31af89459480c320b792cdd528940e821",
+  "bytes": 2916295,
+  "duration_seconds": 100,
   "fps": 24,
   "dimensions": [
-    1280,
-    720
+    1600,
+    900
   ],
-  "contains_design_content": false,
+  "capture_log_sha256": "07c93ebccbff1c3840e50b56d0e4bc7ba7157264e51616878770d0f3cd30adc8",
+  "mode": "Actual execution log replay with real SDK output PNGs; not a screen recording",
+  "contains_actual_preview_designs": true,
   "contains_keys": false,
-  "fonts": [
+  "font_files": [
     {
       "name": "NotoSansCJKsc-Regular.otf",
       "sha256": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b"

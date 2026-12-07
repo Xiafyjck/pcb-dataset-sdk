@@ -1,0 +1,129 @@
+{
+  "captured_at_utc": "2026-12-07T11:37:13.889020+00:00",
+  "sdk_git_revision": "b26b1dfc8fe886626639e899ad3747bbbceddcf2",
+  "python": "3.13.12",
+  "capture_mode": "Real SDK/CLI execution log replay; not a desktop screen recording",
+  "cache_mode": "Existing verified local cache; not a first-download speed benchmark",
+  "private_configuration": "Key, cache and age paths supplied through environment variables; values omitted",
+  "steps": [
+    {
+      "id": "load",
+      "title": "加载固定预览",
+      "command_kind": "python",
+      "code": "import os, json\nfrom pathlib import Path\nfrom pcbdata import load_dataset\n\ndata = load_dataset(\n    \"preview\", identity=os.environ[\"PCB_DATASET_KEY\"],\n    cache_dir=os.environ[\"PCB_DATASET_CACHE\"],\n    age=os.environ[\"AGE_BIN\"],\n)\npairs = list(data)\nprint(\"verified training pairs:\", len(pairs))",
+      "output": "verified training pairs: 3\n",
+      "exit_code": 0,
+      "started_seconds": 2.207991201430559e-06,
+      "elapsed_seconds": 4.079805041998043
+    },
+    {
+      "id": "relations",
+      "title": "检查明确父子关系",
+      "command_kind": "python",
+      "code": "sample = pairs[0]\nrecord = sample.record(images=\"required\")\nprint(\"parent_is_explicit:\", record[\"provenance\"][\"parent_is_explicit\"])\nfor side in (\"before\", \"after\"):\n    state = getattr(sample, side)\n    print(side, state.revision_id)\n    print(\"  schematics:\", len(state.schematics), \"pcbs:\", len(state.pcbs))",
+      "output": "parent_is_explicit: True\nbefore 12d2053f14514f4c91933ec48ff1deaf\n  schematics: 1 pcbs: 1\nafter 16f0c8d12dfb4eaba18d206a5ffef665\n  schematics: 5 pcbs: 3\n",
+      "exit_code": 0,
+      "started_seconds": 4.079824250002275,
+      "elapsed_seconds": 0.1848330829961924
+    },
+    {
+      "id": "attributes",
+      "title": "读取真实文档属性",
+      "command_kind": "python",
+      "code": "sch = sample.after.schematics[0]\npcb = sample.after.pcbs[0]\nfor doc in (sch, pcb):\n    print(doc.kind, doc.title, doc.id)\n    print(\"  file:\", doc.file.suffix, doc.file.stat().st_size, \"bytes\")\n    print(\"  data:\", doc.data[\"schema\"], len(doc.data[\"records\"]), \"records\")\n    print(\"  image:\", doc.image.mode, doc.image.size)",
+      "output": "schematic 822_1 8c44556cacef3e74\n  file: .epru 503573 bytes\n  data: easyeda-v3-records/1 1908 records\n  image: RGB (1600, 1174)\npcb PCB6 d0f0df7b9100f05e\n  file: .epru 1899705 bytes\n  data: easyeda-v3-records/1 6158 records\n  image: RGB (737, 608)\n",
+      "exit_code": 0,
+      "started_seconds": 4.264675415994134,
+      "elapsed_seconds": 0.13439350000408012
+    },
+    {
+      "id": "save_images",
+      "title": "保存并查看前后状态图像",
+      "command_kind": "python",
+      "code": "Path(\"images\").mkdir(exist_ok=True)\nfor side in (\"before\", \"after\"):\n    state = getattr(sample, side)\n    for kind, doc in ((\"schematic\", state.schematics[0]), (\"pcb\", state.pcbs[0])):\n        target = Path(\"images\") / f\"{side}-{kind}.png\"\n        doc.image.save(target)\n        print(target, doc.title, doc.image.size)",
+      "output": "images/before-schematic.png P1 (1600, 1142)\nimages/before-pcb.png PCB1 (737, 608)\nimages/after-schematic.png 822_1 (1600, 1174)\nimages/after-pcb.png PCB6 (737, 608)\n",
+      "exit_code": 0,
+      "started_seconds": 4.399080540999421,
+      "elapsed_seconds": 0.11120362499787007
+    },
+    {
+      "id": "added",
+      "title": "查看最后一对新增的文档",
+      "command_kind": "python",
+      "code": "last = pairs[-1]\nfor group in (\"schematics\", \"pcbs\"):\n    before = getattr(last.before, group)\n    after = getattr(last.after, group)\n    old_ids = {doc.id for doc in before}\n    print(group, len(before), \"->\", len(after))\n    for doc in after:\n        if doc.id not in old_ids:\n            target = Path(\"images\") / f\"added-{doc.kind}.png\"\n            doc.image.save(target)\n            print(\"  added:\", doc.id, doc.title, \"->\", target)",
+      "output": "schematics 5 -> 6\n  added: c33509da30b35caa P1 -> images/added-schematic.png\npcbs 3 -> 4\n  added: 2fc268733bf8871c PCB1_5 -> images/added-pcb.png\n",
+      "exit_code": 0,
+      "started_seconds": 4.510296124994056,
+      "elapsed_seconds": 0.046748624998144805
+    },
+    {
+      "id": "export",
+      "title": "运行真实 CLI 导出",
+      "command_kind": "shell",
+      "code": "python3.13 -m pcbdata.cli export-pairs --release preview \\\n  --identity \"$PCB_DATASET_KEY\" --cache-dir \"$PCB_DATASET_CACHE\" \\\n  --age \"$AGE_BIN\" --out ./training-preview",
+      "output": "training-preview/samples.jsonl\n",
+      "exit_code": 0,
+      "started_seconds": 4.557055707991822,
+      "elapsed_seconds": 5.433641083000111
+    },
+    {
+      "id": "jsonl",
+      "title": "打开实际 JSONL 结果",
+      "command_kind": "python",
+      "code": "root = Path(\"training-preview\")\nrows = [json.loads(line) for line in (root / \"samples.jsonl\").read_text().splitlines()]\nbuild = json.loads((root / \"build.json\").read_text())\nprint(\"samples.jsonl:\", len(rows), \"training pairs\")\nfor folder in (\"projects\", \"documents\", \"records\", \"images\"):\n    print(folder + \"/:\", len(list((root / folder).iterdir())), \"files\")\nprint(\"exclusions.jsonl:\", len((root / \"exclusions.jsonl\").read_text().splitlines()), \"rows\")\nrow = rows[0]\nprint(json.dumps({\n    \"task\": row[\"task\"],\n    \"before\": row[\"before\"][\"revision_id\"],\n    \"after\": row[\"after\"][\"revision_id\"],\n    \"parent_is_explicit\": row[\"provenance\"][\"parent_is_explicit\"],\n    \"all_images_available\": row[\"quality\"][\"all_images_available\"],\n}, indent=2))",
+      "output": "samples.jsonl: 3 training pairs\nprojects/: 4 files\ndocuments/: 15 files\nrecords/: 15 files\nimages/: 17 files\nexclusions.jsonl: 0 rows\n{\n  \"task\": \"next_engineering_state\",\n  \"before\": \"12d2053f14514f4c91933ec48ff1deaf\",\n  \"after\": \"16f0c8d12dfb4eaba18d206a5ffef665\",\n  \"parent_is_explicit\": true,\n  \"all_images_available\": true\n}\n",
+      "exit_code": 0,
+      "started_seconds": 9.990725374998874,
+      "elapsed_seconds": 0.008162083002389409
+    },
+    {
+      "id": "jsonl_paths",
+      "title": "每份文档可追溯到原件与图像",
+      "command_kind": "python",
+      "code": "doc = rows[0][\"after\"][\"schematics\"][0]\nprint(json.dumps({key: doc[key] for key in (\"document_id\", \"title\", \"file\", \"data_file\")}, indent=2))\nprint(\"image path:\", doc[\"image\"][\"path\"])\nprint(\"image exists:\", (root / doc[\"image\"][\"path\"]).is_file())\nprint(\"build state:\", build[\"state\"])",
+      "output": "{\n  \"document_id\": \"8c44556cacef3e74\",\n  \"title\": \"822_1\",\n  \"file\": \"documents/2aeba59011e423f1cf10ab417515aa5a0dd72446130142f65bd6078521307fdb.epru\",\n  \"data_file\": \"records/d6046dfb580e5cdca37f268b4a9c2ef2ce154559e1acbc291bfed50ecbf70f3b.json\"\n}\nimage path: images/337a1afeda3334d933b526755fa68933ad0d67fc0a5975563231580f7edadf42.png\nimage exists: True\nbuild state: complete\n",
+      "exit_code": 0,
+      "started_seconds": 9.998902499995893,
+      "elapsed_seconds": 0.00015824999718461186
+    }
+  ],
+  "path_redactions": {},
+  "raw_log_sha256": "498d9de26d14af9a16a70f4c375d416e1309da58b279c8449fe8933d33528844",
+  "images": [
+    {
+      "path": "demo-images/added-pcb.png",
+      "bytes": 124726,
+      "sha256": "767610c950ba80fd7ed4629a63099732cc1c20693d6d60b1a60cc0eaee700774"
+    },
+    {
+      "path": "demo-images/added-schematic.png",
+      "bytes": 438142,
+      "sha256": "67400be4d0dc1811e302c4ba510918024d493d56b937e9ec6f560d4f5f69bfe0"
+    },
+    {
+      "path": "demo-images/after-pcb.png",
+      "bytes": 177790,
+      "sha256": "2c988e193a79dbf5fd25ca64ef70a3ae0f7c293318047853f4f012ea4fe17d8a"
+    },
+    {
+      "path": "demo-images/after-schematic.png",
+      "bytes": 507324,
+      "sha256": "cd3ad83ea3dfe694aec32c39116c5d68447c25d602a51b8e039f17d90e4116f7"
+    },
+    {
+      "path": "demo-images/before-pcb.png",
+      "bytes": 6947,
+      "sha256": "844aac1654a2a8305f18438e1622d64ba73440fb9f1a40a2a66b8768b2c99723"
+    },
+    {
+      "path": "demo-images/before-schematic.png",
+      "bytes": 199761,
+      "sha256": "87870b09afc578a24ebe0353c28d1374a0a763188521809ac6f9f0723fae3e26"
+    }
+  ],
+  "export": {
+    "samples_jsonl_sha256": "a1132deb9db9f410347f4f60e8090c47a0586e766dd75977aa5f7c7dcf5489ae",
+    "samples_jsonl_bytes": 1008667,
+    "rows": 3
+  }
+}
