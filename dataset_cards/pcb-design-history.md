@@ -29,8 +29,23 @@ license: other
 
 ## 使用
 
-当前代码正在进行云端样例验证。完整 SDK 下载、解密、按工程还原与辅助预览入口
-将与首个可用发布版本一同提供。
+SDK 0.3.0 已验证固定预览：1 个工程、4 个版本、3 个相邻父子版本对，配套 28 份官方文档图像（17 张原理图、11 张 PCB）。原件和图像均加密保存，使用同一把本地密钥解密。此预览不代表全量原件或全量图像已经完成。
+
+安装与完整用法见 [GitHub README](https://github.com/Xiafyjck/pcb-dataset-sdk#readme)。
+
+```python
+from pcbdata import load_dataset
+
+data = load_dataset("preview", identity="/path/to/private-key.txt")
+sample = next(iter(data))
+schematic = sample.after.schematics[0]
+pcb = sample.after.pcbs[0]
+# 两类文档均可访问 .file / .data / .image_file / .image
+```
+
+训练单位是 `(原理图页面[], PCB[]) -> (原理图页面[], PCB[])`，只采用明确 parent 关系。`pcbdata export-pairs` 可导出含原件、结构化记录和图像的 JSONL；缺失必需官方图像的版本对会排除并记录原因。
+
+[固定版本及图像包引用](https://github.com/Xiafyjck/pcb-dataset-sdk/blob/main/releases/20261206-v1.preview.json) · [官方图像验收](https://github.com/Xiafyjck/pcb-dataset-sdk/blob/main/validation/official-rendered-preview.json)
 
 ## 来源权利
 
