@@ -36,6 +36,36 @@ class Catalog:
             CREATE INDEX IF NOT EXISTS facts_alias ON facts(case_alias,entity_id);
             CREATE TABLE IF NOT EXISTS issues(id TEXT PRIMARY KEY, source_id TEXT NOT NULL, issue_json TEXT NOT NULL);
         """)
+        self._initialize_statistics()
+
+    def _initialize_statistics(self):
+        # Counting the complete indexes on CPFS for every source takes longer
+        # than uploading its bytes. Keep exact counters in the same transaction
+        # as immutable-row inserts and completion transitions, including writes
+        # made by an older publisher after this migration.
+        self.db.execute("CREATE TABLE IF NOT EXISTS catalog_statistics(name TEXT PRIMARY KEY, value INTEGER NOT NULL)")
+        if self.db.execute("SELECT 1 FROM catalog_statistics WHERE name='schema_version' AND value=1").fetchone():
+            return
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            values = self._full_statistics()
+            for name, value in values.items():
+                self.db.execute("INSERT OR REPLACE INTO catalog_statistics VALUES(?,?)", (name, value))
+            for table in ("volumes", "objects", "occurrences", "facts", "issues"):
+                extra = ""
+                if table == "objects":
+                    extra = "UPDATE catalog_statistics SET value=value+NEW.bytes WHERE name='unique_plaintext_bytes';"
+                elif table == "occurrences":
+                    extra = """UPDATE catalog_statistics SET value=value+(SELECT bytes FROM objects WHERE sha256=NEW.sha256)
+                               WHERE name='occurrence_plaintext_bytes';"""
+                elif table == "volumes":
+                    extra = "UPDATE catalog_statistics SET value=value+(NEW.status='complete') WHERE name='completed_volumes';"
+                self.db.execute(f"""CREATE TRIGGER IF NOT EXISTS statistics_insert_{table} AFTER INSERT ON {table}
+                    BEGIN UPDATE catalog_statistics SET value=value+1 WHERE name='{table}'; {extra} END""")
+            self.db.execute("""CREATE TRIGGER IF NOT EXISTS statistics_volume_status AFTER UPDATE OF status ON volumes
+                BEGIN UPDATE catalog_statistics SET value=value+(NEW.status='complete')-(OLD.status='complete')
+                    WHERE name='completed_volumes'; END""")
+            self.db.execute("INSERT OR REPLACE INTO catalog_statistics VALUES('schema_version',1)")
 
     def close(self):
         self.db.close()
@@ -106,7 +136,16 @@ class Catalog:
             self.db.execute("UPDATE volumes SET status='complete',marker_json=? WHERE id=?",
                             (json.dumps(marker), volume_id(row)))
 
-    def statistics(self):
+    def statistics(self, audit=False):
+        result = {row[0]: row[1] for row in self.db.execute(
+            "SELECT name,value FROM catalog_statistics WHERE name!='schema_version'")}
+        if audit:
+            actual = self._full_statistics()
+            if actual != result:
+                raise ValueError("Catalog statistics disagree with full independent recount")
+        return result
+
+    def _full_statistics(self):
         result = {}
         for table in ("volumes", "objects", "occurrences", "facts", "issues"):
             result[table] = self.db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]

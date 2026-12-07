@@ -1,5 +1,6 @@
 """Resumable encrypted publication with readback before source completion."""
 import concurrent.futures
+from contextlib import contextmanager
 import datetime
 import gzip
 import json
@@ -16,6 +17,21 @@ from .catalog import Catalog
 from .pack import encrypt_objects, object_batches
 from .relations import extract_relations, volume_id
 from .source import sha256_file, source_volumes
+
+
+@contextmanager
+def publication_stage(stage, source, **details):
+    """Expose wall time without logging file contents or credentials."""
+    started = time.monotonic()
+    base = {"stage": stage, "source": source, **details}
+    print(json.dumps({"event": "stage_start", "at": time.time(), **base}), flush=True)
+    outcome = "failed"
+    try:
+        yield
+        outcome = "complete"
+    finally:
+        print(json.dumps({"event": "stage_end", "at": time.time(), **base,
+                          "outcome": outcome, "seconds": round(time.monotonic() - started, 3)}), flush=True)
 
 
 class SourceDownloadError(RuntimeError):
@@ -146,17 +162,20 @@ class Publisher:
             return theme, objects, cipher, receipt
 
         groups = {}
-        with concurrent.futures.ThreadPoolExecutor(max_workers=parallel) as pool:
-            for theme, objects, cipher, receipt in pool.map(encrypt, batches):
-                groups.setdefault(theme, []).append((objects, cipher, receipt))
+        with publication_stage("encrypt_packages", row["path"], packages=len(batches)):
+            with concurrent.futures.ThreadPoolExecutor(max_workers=parallel) as pool:
+                for theme, objects, cipher, receipt in pool.map(encrypt, batches):
+                    groups.setdefault(theme, []).append((objects, cipher, receipt))
         for theme, packages in groups.items():
             repo = self.owner + "/" + theme
-            self.api.upload_folder(repo, "dataset", self.work / "packages" / theme,
-                                   path_in_repo=f"{self.prefix}/shards", revision="master",
-                                   allow_patterns=[cipher.name for _, cipher, _ in packages],
-                                   max_workers=parallel, use_cache=True, disable_tqdm=True, sync_remote_repo=False,
-                                   tracker_path=str(self.work / f"upload-{sid}-{theme}.json"),
-                                   commit_message=f"Publish encrypted source packages for {row['path']}")
+            with publication_stage("upload_packages", row["path"], theme=theme,
+                                   bytes=sum(r["cipher_bytes"] for _, _, r in packages)):
+                self.api.upload_folder(repo, "dataset", self.work / "packages" / theme,
+                                       path_in_repo=f"{self.prefix}/shards", revision="master",
+                                       allow_patterns=[cipher.name for _, cipher, _ in packages],
+                                       max_workers=parallel, use_cache=True, disable_tqdm=True, sync_remote_repo=False,
+                                       tracker_path=str(self.work / f"upload-{sid}-{theme}.json"),
+                                       commit_message=f"Publish encrypted source packages for {row['path']}")
             # This small receipt creates one immutable snapshot after every blob
             # commit, including an all-cached retry of upload_folder.
             seal = self.work / f"seal-{sid}-{theme}.json"
@@ -186,7 +205,8 @@ class Publisher:
                         except Exception as error:
                             failed.append(((objects, cipher, receipt), error))
                             continue
-                        self.catalog.locate(objects, location)
+                        with publication_stage("record_package_locations", row["path"], objects=len(objects)):
+                            self.catalog.locate(objects, location)
                         print(json.dumps({"event": "shard_verified", "source": row["path"], "repo": repo,
                                           "bytes": location["bytes"], "objects": len(objects)}), flush=True)
                         cipher.unlink()
@@ -250,21 +270,27 @@ class Publisher:
             raise ValueError("Prepared volume does not match its source")
         folder, unpacked = prepared["folder"], prepared["unpacked"]
         inventory, facts, issues = prepared["inventory"], prepared["facts"], prepared["issues"]
-        self.catalog.ingest(row, unpacked, inventory, facts, issues)
-        self.publish_objects(row)
-        document = self.catalog.volume_document(row)
+        with publication_stage("catalog_ingest", row["path"], files=len(inventory), facts=len(facts)):
+            self.catalog.ingest(row, unpacked, inventory, facts, issues)
+        with publication_stage("publish_objects", row["path"]):
+            self.publish_objects(row)
+        with publication_stage("build_manifest", row["path"]):
+            document = self.catalog.volume_document(row)
         manifest = folder / "manifest.json.gz"
         # mtime=0 makes metadata output stable; all original metadata is inside occurrences/objects.
         manifest.write_bytes(gzip.compress(json.dumps(document, ensure_ascii=False, separators=(",", ":")).encode(), mtime=0))
-        location = self.upload_verified(manifest, self.control_repo, f"{self.prefix}/volumes/{sid}.json.gz")
+        with publication_stage("publish_manifest", row["path"]):
+            location = self.upload_verified(manifest, self.control_repo, f"{self.prefix}/volumes/{sid}.json.gz")
         marker = {"source_id": sid, "source": row, "manifest": location,
                   "files": len(inventory), "plaintext_bytes": sum(x["bytes"] for x in inventory),
                   "issues": len(issues)}
         marker_path = folder / "complete.json"
         marker_path.write_text(json.dumps(marker, ensure_ascii=False))
-        self.upload_verified(marker_path, self.control_repo, f"{self.prefix}/completed/{sid}.json")
-        self.catalog.complete(row, marker)
-        shutil.rmtree(unpacked)
+        with publication_stage("complete_source", row["path"]):
+            self.upload_verified(marker_path, self.control_repo, f"{self.prefix}/completed/{sid}.json")
+            self.catalog.complete(row, marker)
+        with publication_stage("remove_staging", row["path"]):
+            shutil.rmtree(unpacked)
         if unpacked.parent != folder:
             try:
                 unpacked.parent.rmdir()
@@ -276,12 +302,17 @@ class Publisher:
             pass
         else:
             Path(cipher).unlink()
-        statistics = self.catalog.statistics()
+        with publication_stage("catalog_statistics", row["path"]):
+            statistics = self.catalog.statistics()
         print(json.dumps({"event": "source_complete", "volume": row["path"],
                           "statistics": statistics}), flush=True)
         (self.work / "progress.json").write_text(json.dumps(statistics))
 
     def export_release(self, expected):
+        # Independently recount once at export, rather than scanning every
+        # growing index after each source volume.
+        with publication_stage("audit_catalog_statistics", self.release):
+            self.catalog.statistics(audit=True)
         catalog_dir = self.work / "export"
         if catalog_dir.exists():
             shutil.rmtree(catalog_dir)
@@ -355,7 +386,8 @@ class Publisher:
             pending = pending[:limit]
         bohr = os.environ.get("PCB_BOHR", "bohr")
         def fetch_and_prepare(row):
-            cipher = fetch_source(row, self.root, bohr, mounts)
+            with publication_stage("fetch_source", row["path"], bytes=row["bytes"]):
+                cipher = fetch_source(row, self.root, bohr, mounts)
             return self.prepare(row, cipher)
 
         # Prepare up to `workers` future volumes while the current one is

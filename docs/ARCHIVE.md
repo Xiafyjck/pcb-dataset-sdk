@@ -103,12 +103,17 @@ Preparation workers download, authenticate, extract and parse their own volume;
 only the publication thread writes the shared catalog and assigns deduplicated
 object locations. `PCB_DOWNLOAD_WORKERS` controls preparation concurrency
 (1–8, default 2), with at most that many future volumes plus the current one staged.
-Covering indexes keep progress aggregation from doing random full-table lookups
-on the shared filesystem, and each completed volume computes its statistics once.
+Exact counters update in the same SQLite transaction as immutable-row inserts
+and source completion. Existing catalogs receive one initial recount; subsequent
+volumes read nine counters instead of rescanning every growing index on the
+shared filesystem. Release export independently recounts the original tables
+and fails if the totals disagree. Journal durability and byte verification are
+unchanged. Timestamped `stage_start` / `stage_end` events expose source fetching,
+catalog writes, encryption, upload, cleanup and statistics time separately.
 Every uploaded package and source manifest is downloaded back and checked before
 that source is marked complete. Each object locator pins a ModelScope commit.
 Newly committed files receive bounded readback retries. For content packages,
-if a snapshot remains unreadable after a one-minute retry window, the publisher
+if a snapshot remains unreadable after a two-minute retry window, the publisher
 can create a new snapshot and verify the unchanged ciphertext there (at most
 four snapshots). Every locator pins the exact commit that passed full byte/hash
 verification. Metadata uploads have a ten-minute retry window. Hash mismatches
