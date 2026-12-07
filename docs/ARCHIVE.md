@@ -192,5 +192,14 @@ completion: inspect `source_states`, `last_exported_release.state` and the
 702-volume target. Re-dispatching while the workspace is locked reports the
 existing run; after a failure, verified completed sources are skipped.
 
+Transient source-download and Hub availability errors retry from durable
+checkpoints, with six source-operation attempts by default and increasing
+delays. `cloud/status.py` exposes `retry_state` while recovering or after
+exhaustion. Authentication, format and checksum failures still stop the run.
+Four packages can upload and read back concurrently; each readback uses a
+single stream to avoid multiplying requests against newly created snapshots.
+A source becomes complete only after full ciphertext readback and checksum
+verification, followed by verified manifest and completion-marker uploads.
+
 Source data rights and attribution are preserved; the code repository does not
 assign a new license to third-party source files.

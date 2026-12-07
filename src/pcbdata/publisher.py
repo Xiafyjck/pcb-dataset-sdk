@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import sqlite3
 import subprocess
 import tempfile
 import time
@@ -15,6 +16,20 @@ from .catalog import Catalog
 from .pack import encrypt_objects, object_batches
 from .relations import extract_relations, volume_id
 from .source import sha256_file, source_volumes
+
+
+class SourceDownloadError(RuntimeError):
+    """A bounded Wenyon download attempt failed; retained bytes may be resumed."""
+
+
+def retryable_publication(error):
+    if isinstance(error, ValueError):
+        return False  # Integrity/format failures are never availability retries.
+    if isinstance(error, SourceDownloadError):
+        return True
+    if isinstance(error, sqlite3.OperationalError):
+        return getattr(error, "sqlite_errorcode", None) in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
+    return retryable_readback(error)
 
 
 def retryable_readback(error):
@@ -45,8 +60,10 @@ def fetch_source(row, root, bohr="bohr", mounts=None):
                                          "--output-dir", str(folder), "--output", "json"], capture_output=True, env=env)
                 if not result.returncode:
                     break
+                if result.returncode != 1:
+                    raise RuntimeError(f"Wenyon download rejected: {row['path']} (exit {result.returncode})")
                 if attempt == 3:
-                    raise RuntimeError(f"Wenyon download failed after 4 attempts: {row['path']} (exit {result.returncode})")
+                    raise SourceDownloadError(f"Wenyon download failed after 4 attempts: {row['path']} (exit {result.returncode})")
                 # Wenyon resumes partial files and verifies them against its
                 # manifest; our independent pinned hash check below still applies.
                 print(json.dumps({"event": "source_download_retry", "volume": row["path"],
@@ -145,7 +162,7 @@ class Publisher:
             seal = self.work / f"seal-{sid}-{theme}.json"
             pending = packages
             snapshot_attempts = max(1, min(8, int(os.environ.get("PCB_READBACK_SNAPSHOT_ATTEMPTS", "4"))))
-            ready_timeout = float(os.environ.get("PCB_PACKAGE_SNAPSHOT_TIMEOUT", "60"))
+            ready_timeout = float(os.environ.get("PCB_PACKAGE_SNAPSHOT_TIMEOUT", "120"))
             for attempt in range(snapshot_attempts):
                 seal.write_text(json.dumps({"source_id": sid, "packages": [r for _, _, r in packages],
                                             "verification_snapshot": time.time_ns()}))
@@ -353,9 +370,43 @@ class Publisher:
                     queue.append((row, pool.submit(fetch_and_prepare, row)))
             while queue:
                 row, future = queue.pop(0)
-                prepared = future.result()
+                prepared = self.retry_source_operation(
+                    row, "prepare", lambda: pool.submit(fetch_and_prepare, row).result(), first=future.result)
                 following = next(iterator, None)
                 if following:
                     queue.append((following, pool.submit(fetch_and_prepare, following)))
-                self.process(row, prepared["cipher"], prepared=prepared)
+                self.retry_source_operation(
+                    row, "publish", lambda: self.process(row, prepared["cipher"], prepared=prepared))
         return self.export_release(len(rows))
+
+    def retry_source_operation(self, row, stage, operation, first=None):
+        """Keep transient remote failures from silently terminating a long run.
+
+        Each cycle starts from durable catalog/package checkpoints. Permanent
+        errors still stop immediately, and availability recovery is bounded.
+        """
+        attempts = max(1, min(12, int(os.environ.get("PCB_SOURCE_OPERATION_ATTEMPTS", "6"))))
+        base = max(0, float(os.environ.get("PCB_SOURCE_RETRY_BASE_SECONDS", "30")))
+        status_file = self.work / "retry-state.json"
+        for attempt in range(attempts):
+            try:
+                result = (first if attempt == 0 and first is not None else operation)()
+            except Exception as error:
+                retry = retryable_publication(error) and attempt + 1 < attempts
+                delay = min(600, base * 2 ** attempt) if retry else 0
+                now = datetime.datetime.now(datetime.timezone.utc)
+                status = {"phase": "waiting" if retry else "failed", "source": row["path"],
+                          "stage": stage, "failed_attempt": attempt + 1, "max_attempts": attempts,
+                          "error_type": type(error).__name__, "retryable": retryable_publication(error),
+                          "retry_delay_seconds": delay,
+                          "next_attempt_at": (now + datetime.timedelta(seconds=delay)).isoformat() if retry else None}
+                temporary = status_file.with_suffix(".tmp")
+                temporary.write_text(json.dumps(status, ensure_ascii=False))
+                temporary.replace(status_file)
+                print(json.dumps({"event": "source_retry_scheduled" if retry else "source_retry_stopped", **status}), flush=True)
+                if not retry:
+                    raise
+                time.sleep(delay)
+            else:
+                status_file.unlink(missing_ok=True)
+                return result

@@ -85,7 +85,9 @@ def main():
     env["NO_PROXY"] = env["no_proxy"] = ",".join(dict.fromkeys(x for x in bypass if x))
     env.setdefault("MODELSCOPE_DOWNLOAD_PARALLEL_THRESHOLD_MB", "64")
     env.setdefault("MODELSCOPE_DOWNLOAD_PART_SIZE_MB", "32")
-    env.setdefault("MODELSCOPE_DOWNLOAD_PARALLEL_WORKERS", "8")
+    # Packages already read back concurrently. Avoid multiplying each fresh
+    # immutable snapshot into eight additional Range requests per package.
+    env.setdefault("MODELSCOPE_DOWNLOAD_PARALLEL_WORKERS", "1")
     env["TQDM_DISABLE"] = "1"
     # Upload state must survive process restarts on PFS, unlike ephemeral /tmp.
     python = cuda_python()

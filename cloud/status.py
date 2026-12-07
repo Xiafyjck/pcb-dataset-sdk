@@ -36,6 +36,8 @@ def main():
             connection.close()
         release=work/'release.json'
         if release.exists():result['last_exported_release']=json.loads(release.read_text())
+        retry=work/'retry-state.json'
+        if retry.exists():result['retry_state']=json.loads(retry.read_text())
         logs=sorted((root/'logs').glob('*.log'),key=lambda p:p.stat().st_mtime)
         if logs:
             with logs[-1].open('rb') as stream:

@@ -267,6 +267,26 @@ class PublicationTests(unittest.TestCase):
             else:
                 os.environ["PCB_SHARD_BYTES"] = previous
 
+    def test_source_cycle_recovers_visibility_without_changing_ciphertext(self):
+        self.hub.reject_all_cipher_snapshots = True
+        originals = {}
+        attempts = []
+        def process():
+            attempts.append(True)
+            return self.publisher.process(self.row, self.cipher)
+        def become_visible(_delay):
+            originals.update({path: raw for files in self.hub.heads.values() for path, raw in files.items()
+                              if path.endswith('.tar.age')})
+            self.assertFalse(self.publisher.catalog.completed(self.row))
+            self.hub.reject_all_cipher_snapshots = False
+        with patch.dict(os.environ, {'PCB_PACKAGE_SNAPSHOT_TIMEOUT': '0', 'PCB_READBACK_SNAPSHOT_ATTEMPTS': '1',
+                                     'PCB_SOURCE_RETRY_BASE_SECONDS': '0'}), patch('pcbdata.publisher.time.sleep', side_effect=become_visible):
+            self.publisher.retry_source_operation(self.row, 'publish', process)
+        self.assertEqual(len(attempts), 2)
+        self.assertTrue(self.publisher.catalog.completed(self.row))
+        current = {path: raw for files in self.hub.heads.values() for path, raw in files.items() if path.endswith('.tar.age')}
+        self.assertEqual(originals, current)
+
     def test_preparation_overlaps_publication_without_catalog_writer_races(self):
         second = dict(self.row, path="second.tar.age")
         publishing = threading.Event()
