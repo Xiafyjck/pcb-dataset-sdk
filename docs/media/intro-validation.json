@@ -1,0 +1,75 @@
+{
+  "schema": "pcb-sdk-intro-video-validation/1",
+  "artifact": "pcb-dataset-intro.zh-CN.mp4",
+  "sha256": "0c3797ca407f456a7c7dae6b9a2fa0bec17ac057e22cf95fbc1657ea6da46f65",
+  "ffprobe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "profile": "High",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1",
+        "duration": "70.000000",
+        "nb_frames": "1680"
+      }
+    ],
+    "format": {
+      "duration": "70.000000",
+      "size": "1139712"
+    }
+  },
+  "full_decode": {
+    "exit_code": 0,
+    "errors": ""
+  },
+  "mp4_atoms": [
+    {
+      "type": "ftyp",
+      "offset": 0,
+      "bytes": 32
+    },
+    {
+      "type": "moov",
+      "offset": 32,
+      "bytes": 21039
+    },
+    {
+      "type": "free",
+      "offset": 21071,
+      "bytes": 8
+    },
+    {
+      "type": "mdat",
+      "offset": 21079,
+      "bytes": 1118633
+    }
+  ],
+  "faststart": true,
+  "poster_bytes": 67354,
+  "visual_inspection": {
+    "all_scene_stills": 8,
+    "decoded_video_frames_seconds": [
+      20,
+      60
+    ],
+    "observations": [
+      "Chinese and code text readable at 1280x720",
+      "No clipped cards or overlapping content",
+      "Captions burned into the picture; separate SRT supplied"
+    ]
+  },
+  "public_content_review": {
+    "inputs": "Only programmatically drawn text and shapes; font files supplied explicitly. No dataset reads.",
+    "secret_pattern_scan": "No credential patterns or local private paths found in media sources or README.",
+    "release_claim": "Fixed preview only; no full-corpus completion claims."
+  },
+  "github": {
+    "mode": "README poster plus relative MP4 link",
+    "public_page_playback_verified": false,
+    "note": "Local artifact validated; publication handled by parent agent."
+  }
+}

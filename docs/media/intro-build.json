@@ -1,0 +1,23 @@
+{
+  "file": "pcb-dataset-intro.zh-CN.mp4",
+  "bytes": 1139712,
+  "sha256": "0c3797ca407f456a7c7dae6b9a2fa0bec17ac057e22cf95fbc1657ea6da46f65",
+  "duration_seconds": 70,
+  "fps": 24,
+  "dimensions": [
+    1280,
+    720
+  ],
+  "contains_design_content": false,
+  "contains_keys": false,
+  "fonts": [
+    {
+      "name": "NotoSansCJKsc-Regular.otf",
+      "sha256": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b"
+    },
+    {
+      "name": "JetBrainsMono-Regular.ttf",
+      "sha256": "e6fd0d7e91550b3ed2b735d4312474362c4716edc4fc0577a0f61ed782d5aed1"
+    }
+  ]
+}
