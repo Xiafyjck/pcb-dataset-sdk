@@ -39,11 +39,19 @@ def fetch_source(row, root, bohr="bohr", mounts=None):
         if not path.exists() or path.stat().st_size != row["bytes"] or sha256_file(path) != row["sha256"]:
             print(json.dumps({"event": "download_start", "volume": row["path"], "bytes": row["bytes"]}), flush=True)
             env = {k: v for k, v in os.environ.items() if k not in ("PCB_SOURCE_IDENTITY", "MODELSCOPE_API_TOKEN")}
-            result = subprocess.run([bohr, "--no-interactive", "wenyon", "dataset", "download", row["dataset"],
-                                     "--version", str(row["version"]), "--paths", row["path"],
-                                     "--output-dir", str(folder), "--output", "json"], capture_output=True, env=env)
-            if result.returncode:
-                raise RuntimeError(f"Wenyon download failed: {row['path']} (exit {result.returncode})")
+            for attempt in range(4):
+                result = subprocess.run([bohr, "--no-interactive", "wenyon", "dataset", "download", row["dataset"],
+                                         "--version", str(row["version"]), "--paths", row["path"],
+                                         "--output-dir", str(folder), "--output", "json"], capture_output=True, env=env)
+                if not result.returncode:
+                    break
+                if attempt == 3:
+                    raise RuntimeError(f"Wenyon download failed after 4 attempts: {row['path']} (exit {result.returncode})")
+                # Wenyon resumes partial files and verifies them against its
+                # manifest; our independent pinned hash check below still applies.
+                print(json.dumps({"event": "source_download_retry", "volume": row["path"],
+                                  "attempt": attempt + 2, "exit_code": result.returncode}), flush=True)
+                time.sleep(min(30, 2 ** attempt))
     if not path.is_file() or path.stat().st_size != row["bytes"] or sha256_file(path) != row["sha256"]:
         raise ValueError(f"Pinned source checksum mismatch: {row['path']}")
     return path
