@@ -1,0 +1,251 @@
+{
+  "scope": "One-project preview only; full raw publication and full rendering are not complete",
+  "sdk_version": "0.3.0",
+  "original_release_revision": "9eccb93266b431da35546910fe6009fe4306b303",
+  "original_release_sha256": "88fdab8666156c167fa1f68ba28747032257e1fc7aec3cbe03cbb1959b0eca33",
+  "encrypted_image_bundle": {
+    "repo_id": "Mask2X/pcb-design-history",
+    "revision": "7d4a98f20bab0b523020e9a7d19a46663cb14125",
+    "path": "renders/20261207-preview/images-b436c912fb882ce3b3107d5499b05374ba1debe60815ac79aff3f2b0ddbfdb81.tar.age",
+    "sha256": "b436c912fb882ce3b3107d5499b05374ba1debe60815ac79aff3f2b0ddbfdb81",
+    "bytes": 6485147,
+    "manifest_sha256": "5b9dae3d211d431517c1b958ebe3ecb668ba3c74b44927bbc0067c100e927dd0"
+  },
+  "image_upload_readback_verified": true,
+  "official_client": {
+    "package": "4.1.126.e878aa07",
+    "distribution_sha256": "0ccfe1ba4f23b4dd8359ab51506cb1b51953660075cdb5ec8d5f2ebf582412b5",
+    "timezone": "Asia/Shanghai",
+    "font_package": "fonts-noto-cjk 1:20230817+repack1-3"
+  },
+  "render_qa": {
+    "passed": true,
+    "manifest_sha256": "5b9dae3d211d431517c1b958ebe3ecb668ba3c74b44927bbc0067c100e927dd0",
+    "image_count": 28,
+    "status_counts": {
+      "available": 28
+    },
+    "kind_counts": {
+      "schematic": 17,
+      "pcb": 11
+    },
+    "state_checks": [
+      {
+        "source": "0001-12d2053f14514f4c91933ec48ff1deaf.epro2",
+        "project_object_id": "688c71478c3b6b4ad5a533fc0daa5c550d7293298b28f5bfed554fb5cf16b33f",
+        "source_hash_unchanged": true,
+        "staged_import_hash_matches": true,
+        "official_import_documents": 2,
+        "manifest_documents": 2,
+        "actual_runtime_timezone": "Asia/Shanghai",
+        "missing_from_manifest": [],
+        "unexpected_in_manifest": []
+      },
+      {
+        "source": "0002-16f0c8d12dfb4eaba18d206a5ffef665.epro2",
+        "project_object_id": "0a45808cf198e2dab9e386acd6f44f3158f77a66271e513acd41121c4d1591d8",
+        "source_hash_unchanged": true,
+        "staged_import_hash_matches": true,
+        "official_import_documents": 8,
+        "manifest_documents": 8,
+        "actual_runtime_timezone": "Asia/Shanghai",
+        "missing_from_manifest": [],
+        "unexpected_in_manifest": []
+      },
+      {
+        "source": "0003-9ed2d7830ea447a2b72dbdedd2f1f10d.epro2",
+        "project_object_id": "f3e3dc9decef641f6b5f237acb3a8d6f131aaf2e3f2861e65a875f1b3e53b853",
+        "source_hash_unchanged": true,
+        "staged_import_hash_matches": true,
+        "official_import_documents": 8,
+        "manifest_documents": 8,
+        "actual_runtime_timezone": "Asia/Shanghai",
+        "missing_from_manifest": [],
+        "unexpected_in_manifest": []
+      },
+      {
+        "source": "0004-773e27d4593a4cba9bc0d3f345de7f91.epro2",
+        "project_object_id": "c8c36f387610ed7b5ea5bc2d135611ac06949c3fd4d0de9e4d036dcf0f2b7d0f",
+        "source_hash_unchanged": true,
+        "staged_import_hash_matches": true,
+        "official_import_documents": 10,
+        "manifest_documents": 10,
+        "actual_runtime_timezone": "Asia/Shanghai",
+        "missing_from_manifest": [],
+        "unexpected_in_manifest": []
+      }
+    ],
+    "multi_page_zip_entries_checked": 9,
+    "timezone_date_regression": {
+      "passed": true,
+      "document_id": "999c96a03fb66890",
+      "source_attribute_create_date": "2025-11-25",
+      "source_attribute_update_date": "2025-11-25",
+      "previous_utc_png_create_date": "2025-11-24",
+      "previous_utc_png_update_date": "2025-11-24",
+      "final_png_create_date": "2025-11-25",
+      "final_png_update_date": "2025-11-25",
+      "checked_visually": true,
+      "runtime_timezone": "Asia/Shanghai",
+      "final_png_sha256": "aed01ee19a5e1877599eb2ab526395e4bb83e8d0c2f2682e312232187cd84868"
+    },
+    "unique_png_objects": 17
+  },
+  "visual_inspection": {
+    "status": "passed",
+    "method": "Viewed four original-resolution final PNGs using the image inspection tool.",
+    "samples": [
+      {
+        "label": "circuit-schematic",
+        "sha256": "337a1afeda3334d933b526755fa68933ad0d67fc0a5975563231580f7edadf42",
+        "project_object_id": "c8c36f387610ed7b5ea5bc2d135611ac06949c3fd4d0de9e4d036dcf0f2b7d0f",
+        "kind": "schematic",
+        "document_id": "8c44556cacef3e74",
+        "sha256_verified": true,
+        "dimensions": [
+          1600,
+          1174
+        ],
+        "actual_image_viewed": true,
+        "observation": "Circuit symbols, connectors, wires and complete title frame are visible. Correct page 822_1 under Schematic4. Chinese labels/project title/company are readable; no tofu squares observed."
+      },
+      {
+        "label": "empty-circuit-a3-frame",
+        "sha256": "9adc97381d4a6fe872d15c1cf634fb20fec5276be3007244b4bf0f58d307659f",
+        "project_object_id": "c8c36f387610ed7b5ea5bc2d135611ac06949c3fd4d0de9e4d036dcf0f2b7d0f",
+        "kind": "schematic",
+        "document_id": "848d4c4deb49ef47",
+        "sha256_verified": true,
+        "dimensions": [
+          1600,
+          1143
+        ],
+        "actual_image_viewed": true,
+        "observation": "A3 frame and title block are intact around an expected empty circuit area. Correct P1 under Schematic3. Chinese labels/project title/company are readable; no tofu squares observed."
+      },
+      {
+        "label": "empty-circuit-a4-frame",
+        "sha256": "aed01ee19a5e1877599eb2ab526395e4bb83e8d0c2f2682e312232187cd84868",
+        "project_object_id": "688c71478c3b6b4ad5a533fc0daa5c550d7293298b28f5bfed554fb5cf16b33f",
+        "kind": "schematic",
+        "document_id": "999c96a03fb66890",
+        "sha256_verified": true,
+        "dimensions": [
+          1600,
+          1142
+        ],
+        "actual_image_viewed": true,
+        "observation": "A4 frame and title block are intact around an expected empty circuit area. Correct P1 under Schematic1. Creation and update dates both visibly read 2025-11-25, matching original source attributes. Chinese labels are readable; no tofu squares observed."
+      },
+      {
+        "label": "pcb",
+        "sha256": "d88bd52575a2cb63583101e2ff64e68fd0731fc304505c987d6a6513075f5c72",
+        "project_object_id": "c8c36f387610ed7b5ea5bc2d135611ac06949c3fd4d0de9e4d036dcf0f2b7d0f",
+        "kind": "pcb",
+        "document_id": "d0f0df7b9100f05e",
+        "sha256_verified": true,
+        "dimensions": [
+          737,
+          608
+        ],
+        "actual_image_viewed": true,
+        "observation": "Correct PCB6 board with visible copper, tracks, pads and silkscreen. Small Chinese component-value/voltage table headings are rendered as glyphs, not tofu squares."
+      }
+    ],
+    "missing_glyph_boxes_observed": false,
+    "scope_limit": "Four representative images visually inspected; all 28 images independently decoded and verified for hash, transparency, source/session identity, timezone and ZIP binding."
+  },
+  "encrypted_one_call_load": {
+    "sdk_version": "0.3.0",
+    "default_one_call_load_verified": true,
+    "encrypted_originals_and_images_verified": true,
+    "strict_samples": 3,
+    "image_document_appearances": 44,
+    "report": {
+      "root_or_unknown_parent": 1,
+      "candidate_pairs": 3,
+      "samples": 3
+    },
+    "rows": [
+      {
+        "sample_id": "7bd6de4380242895d4f357fdb92b910aa52cca45050e198ff7e1fdbbfb479633",
+        "before": {
+          "schematics": 1,
+          "pcbs": 1
+        },
+        "after": {
+          "schematics": 5,
+          "pcbs": 3
+        }
+      },
+      {
+        "sample_id": "15abcf6dfeae60e1b3232b52b20bc37b94e66411b2c13e3eb7115b9b82fa72d2",
+        "before": {
+          "schematics": 5,
+          "pcbs": 3
+        },
+        "after": {
+          "schematics": 5,
+          "pcbs": 3
+        }
+      },
+      {
+        "sample_id": "ba0242fbfbfc820f94baab5850278385f16298e15196fbf9397d4e04184277c8",
+        "before": {
+          "schematics": 5,
+          "pcbs": 3
+        },
+        "after": {
+          "schematics": 6,
+          "pcbs": 4
+        }
+      }
+    ],
+    "renderer": "PublishedImages"
+  },
+  "strict_portable_export": {
+    "scope": "Strict JSONL export from installed wheel, pinned catalog, byte-verified existing cloud originals and audited official image manifest; encrypted one-call loading validated separately on Mac",
+    "code_snapshot_sha256": "1e2f01771f5e55dee32cf8561e5c8a2213c4a9664ed3a5fce8caa8c6fb871885",
+    "sdk_version": "0.3.0",
+    "strict_samples": 3,
+    "full_preview_multimodal_export_verified": true,
+    "build": {
+      "schema": "pcb-state-transition/1",
+      "state": "complete",
+      "samples": 3,
+      "images": "required",
+      "split": "all",
+      "split_seed": "pcb-state-transition-v1",
+      "release_id": "20261206-v1",
+      "catalog_revision": "274189d389f25287460eb7d2c972d0c6924d30e6",
+      "sdk_version": "0.3.0",
+      "image_coverage": {
+        "schematics": {
+          "documents": 27,
+          "images": 27
+        },
+        "pcbs": {
+          "documents": 17,
+          "images": 17
+        }
+      },
+      "official_multimodal_training": true,
+      "exclusions": "exclusions.jsonl",
+      "report": {
+        "root_or_unknown_parent": 1,
+        "candidate_pairs": 3,
+        "samples": 3
+      }
+    },
+    "wheel": {
+      "name": "pcb_dataset_sdk-0.3.0-py3-none-any.whl",
+      "sha256": "d5f63ea30733bf430e50bf36ce38fd8b6f93e68bf0ee41d89fdbaea0a312e6f6",
+      "packaged_original_and_image_pins_verified": true,
+      "import_and_export_verified": true
+    }
+  },
+  "unit_tests": {
+    "passed": 29,
+    "official_render_execution_is_separately_validated": true
+  }
+}

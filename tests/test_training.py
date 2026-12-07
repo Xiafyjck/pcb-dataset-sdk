@@ -1,13 +1,17 @@
 import hashlib
+import io
 import json
+import os
 from pathlib import Path
 import tempfile
+import subprocess
+import tarfile
 import unittest
 import zipfile
 
 from pcbdata.native import NativeProject, NativeFormatError
 from pcbdata.training import TransitionDataset, ImageUnavailableError, NoEligibleSamplesError, project_split
-from pcbdata.images import SourcePreviewImages, ImageManifest
+from pcbdata.images import SourcePreviewImages, ImageManifest, PublishedImages
 
 
 def block(kind, identifier, meta, extra=(), client="a"):
@@ -94,6 +98,47 @@ class NativeTests(unittest.TestCase):
 
 
 class TrainingTests(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("PCB_TEST_AGE"), "Set PCB_TEST_AGE for encrypted image tests")
+    def test_pinned_images_decrypt_with_dataset_key_and_check_inner_manifest(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            archive = FakeArchive(root)
+            archive.age = os.environ["PCB_TEST_AGE"]
+            archive.identity = root / "identity.txt"
+            keygen = str(Path(archive.age).with_name("age-keygen"))
+            subprocess.run([keygen, "-o", str(archive.identity)], check=True, capture_output=True)
+            recipient = subprocess.check_output([keygen, "-y", str(archive.identity)], text=True).strip()
+            png = io.BytesIO()
+            Image.new("RGB", (4, 4), "blue").save(png, format="PNG")
+            entry = {"project_object_id": archive.states[0]["object_ids"][0], "kind": "schematic",
+                     "document_id": "page", "path": "images/test.png",
+                     "sha256": hashlib.sha256(png.getvalue()).hexdigest()}
+            manifest = json.dumps({"schema": "pcb-rendered-images/1", "images": [entry]}).encode()
+            plain = root / "images.tar"
+            with tarfile.open(plain, "w") as packed:
+                for name, raw in [("images.json", manifest), ("images/test.png", png.getvalue())]:
+                    member = tarfile.TarInfo(name)
+                    member.size = len(raw)
+                    packed.addfile(member, io.BytesIO(raw))
+            cipher = root / "images.tar.age"
+            subprocess.run([archive.age, "-r", recipient, "-o", str(cipher), str(plain)], check=True)
+            reference = {"repo_id": "test/images", "revision": "immutable-image-commit", "path": "render.tar.age",
+                         "bytes": cipher.stat().st_size, "sha256": hashlib.sha256(cipher.read_bytes()).hexdigest(),
+                         "manifest_sha256": hashlib.sha256(manifest).hexdigest()}
+            from unittest.mock import Mock
+            archive.api = Mock()
+            archive.api.download_file.return_value = cipher
+            dataset = TransitionDataset(archive, images="available", renderer=PublishedImages(archive, reference))
+            pair = next(iter(dataset))
+            self.assertEqual(pair.before.schematics[0].image.getpixel((0, 0)), (0, 0, 255))
+            self.assertEqual(pair.after.schematics[0].image_info["status"], "unavailable")
+            self.assertEqual(archive.api.download_file.call_count, 1)
+            self.assertEqual(archive.api.download_file.call_args.kwargs["revision"], reference["revision"])
+            bad = PublishedImages(archive, dict(reference, manifest_sha256="0" * 64))
+            with self.assertRaisesRegex(ValueError, "manifest checksum"):
+                bad.image_for(pair.before, pair.before.schematics[0])
+
     def test_explicit_pairs_both_modalities_and_portable_export(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

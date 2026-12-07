@@ -126,3 +126,31 @@ class ImageManifest:
                 raise ValueError("Rendered image must be a PNG")
             image.verify()
         return dict(item, status="available", path=str(target))
+
+
+class PublishedImages:
+    """Load a pinned encrypted image bundle using the dataset's local identity."""
+    def __init__(self, archive, reference):
+        self.archive, self.reference = archive, dict(reference)
+        self._provider = None
+
+    def image_for(self, state, document):
+        if self._provider is None:
+            from .archive import decrypt_volume
+            from .source import sha256_file
+            ref, archive = self.reference, self.archive
+            if archive.identity is None:
+                raise ValueError("Provide the local age identity to decrypt rendered images")
+            if not re.fullmatch(r"[0-9a-f]{64}", ref["sha256"]):
+                raise ValueError("Invalid rendered bundle checksum")
+            cipher = archive.api.download_file(ref["repo_id"], "dataset", ref["path"],
+                revision=ref["revision"], cache_dir=archive.cache / "hub",
+                expected_sha256=ref["sha256"], file_size=ref["bytes"])
+            destination = archive.cache / "rendered" / ref["sha256"]
+            if not destination.exists():
+                decrypt_volume(cipher, ref, archive.identity, destination, archive.age)
+            manifest = destination / "images.json"
+            if sha256_file(manifest) != ref["manifest_sha256"]:
+                raise ValueError("Rendered image manifest checksum mismatch")
+            self._provider = ImageManifest(manifest)
+        return self._provider.image_for(state, document)

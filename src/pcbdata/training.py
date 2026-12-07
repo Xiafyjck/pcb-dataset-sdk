@@ -379,4 +379,8 @@ def load_dataset(release="preview", *, identity=None, cache_dir=None, age="age",
         archive = Dataset(release, identity=identity, cache_dir=cache_dir, age=age, api=api,
                           release_revision=release_revision, allow_incomplete=allow_incomplete,
                           expected_release_sha256=expected_release_sha256)
+    image_reference = lock.get("rendered_images") if release == "preview" else archive.release.get("rendered_images")
+    if renderer is None and images != "none" and image_reference:
+        from .images import PublishedImages
+        renderer = PublishedImages(archive, image_reference)
     return TransitionDataset(archive, split=split, renderer=renderer, images=images, project_ids=project_ids, **kwargs)

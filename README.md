@@ -12,9 +12,9 @@ before                              after
           (原理图, PCB)  ------>  (原理图, PCB)
 ```
 
-**当前已验证：版本对加载、原理图和 PCB 的文件/结构化数据访问、JSONL 导出。**
-完整双模态图像仍缺少已验证的官方渲染运行时。原始 GIF 只覆盖部分 PCB，不能作为官方渲染的证明。
-全量发布仍在进行。固定小样例包含 1 个工程、4 个版本、3 个文件/结构化状态版本对；**当前符合官方双模态图像标准的版本对为 0**。
+**固定预览：1 个工程、4 个版本、3 个训练版本对，覆盖 28 份文档图像（17 张原理图、11 张 PCB）。**
+原件与图像都以加密包存放在 ModelScope，SDK 用同一把本地密钥解密。官方嘉立创 EDA `4.1.126` 生成图像，记录客户端版本、字体、时区和文件哈希。
+全量原件发布与全量渲染仍在进行；小样例通过不表示整批数据已经完成。
 
 ## 1. 加载一条样本
 
@@ -28,18 +28,20 @@ python -m pip install -e '.[training]'
 ```python
 from pcbdata import load_dataset
 
-data = load_dataset("preview", identity="/你的私密目录/密钥.txt", images="none")
+data = load_dataset("preview", identity="/你的私密目录/密钥.txt")
 sample = next(iter(data))
 
 print(sample.before.revision_id, "->", sample.after.revision_id)
 print(sample.before.schematics[0].file)       # 原理图页面的原始记录片段
 print(sample.after.pcbs[0].data)              # PCB 的结构化状态
 print(sample.after.project_file)             # 含符号、封装等库资源的完整原工程
+sample.after.schematics[0].image.save("after-schematic.png")
+sample.after.pcbs[0].image.save("after-pcb.png")
 ```
 
 `preview` 自动固定发布清单的版本与哈希，不需要手填存储路径。
 `load_dataset` 按需下载、解密和校验文件。一个状态可能有多页原理图、多块 PCB，因此两类属性都是列表。
-这里显式使用 `images="none"` 查看当前可用的文件/结构化状态。默认 `images="required"` 只返回两端所有页面及 PCB 均有官方渲染来源记录的样本；当前预览默认返回 0 条，可查看 `data.report`。
+默认 `images="required"` 只返回两端所有页面及 PCB 均有官方渲染来源记录的样本；`preview` 自动获取固定版本的加密图像包，不需要另外提供渲染清单。仅需文件/结构化状态时，传入 `images="none"`。
 
 ## 2. 一条样本里有什么
 
@@ -57,48 +59,32 @@ print(sample.after.project_file)             # 含符号、封装等库资源的
 配对按原始 `parent` 字段建立，不按文件名、保存时间或目录相邻关系猜测。
 新增或删除页面/PCB 会反映在状态列表中；跨版本对齐应使用文档 ID 和板关系，不能直接按数组下标配对。
 
-## 3. 读取图像
-
-已有源预览可以这样读取，但它不保证覆盖所有文档：
+## 3. 用于模型训练
 
 ```python
-from pcbdata import load_dataset
-from pcbdata.images import SourcePreviewImages
-
-data = load_dataset("preview", identity="/你的私密目录/密钥.txt",
-                    renderer=SourcePreviewImages(), images="available")
-sample = next(iter(data))
-doc = sample.before.pcbs[0]
-print(doc.image_info)
-if doc.image_info["status"] == "available":
-    doc.image.save("before-pcb.png")
-```
-
-真实样例中，已有 GIF 对每个状态只覆盖 1 块 PCB，没有原理图图像。
-完整图像可通过 `ImageManifest` 接入按“工程文件哈希 + 文档类型 + 文档 ID”绑定的渲染结果。
-官方渲染器自动调用尚未通过验证，不能把这个接口声明为已经完成的原理图/PCB 重渲染。
-详见[图像接口和样本契约](docs/README.zh-CN.md)。
-
-拿到完整官方渲染清单后，训练入口是：
-
-```python
-from pcbdata.images import ImageManifest
-
-data = load_dataset("preview", identity="/你的私密目录/密钥.txt",
-                    renderer=ImageManifest("rendered/images.json"))
 for sample in data:
     input_images = [doc.image for doc in sample.before.schematics + sample.before.pcbs]
     target_images = [doc.image for doc in sample.after.schematics + sample.after.pcbs]
-    # 按你的模型进行图像预处理、记录编码和组批
+    input_records = [doc.data for doc in sample.before.schematics + sample.before.pcbs]
+    target_records = [doc.data for doc in sample.after.schematics + sample.after.pcbs]
+    # 按模型选择图像预处理、记录编码和组批方式
 print(data.report)
 ```
 
+`before` 是输入、`after` 是监督目标。原理图采用官方整页导出，宽度 1600；PCB 采用官方画布导出，实际尺寸随图记录。
+只有图纸框的空电路页也保留标题栏；初始空 PCB 保留官方空画布。
+图像是可追溯的派生视图，原始 `.epro2` 和文档记录始终保留。
+
+已有自己的官方渲染结果时，可用 `renderer=ImageManifest("rendered/images.json")` 替换默认图像包。
+`SourcePreviewImages()` 只用于查看原始 GIF，需显式选择 `images="available"`；它不满足严格训练图像条件。
+详见[图像契约](docs/README.zh-CN.md)和[官方渲染工作器](cloud/rendering/README.md)。
+
 ## 4. 导出训练格式
 
-先导出两类文档的文件与结构化 JSON：
+一条命令导出原件、结构化 JSON 和官方图像：
 
 ```sh
-pcbdata export-pairs --release preview --identity /你的私密目录/密钥.txt --images none --out ./training-preview
+pcbdata export-pairs --release preview --identity /你的私密目录/密钥.txt --out ./training-preview
 ```
 
 ```text
@@ -112,10 +98,10 @@ training-preview/
 `-- build.json        构建状态、筛选计数和固定数据版本
 ```
 
-有完整渲染清单后，严格导出双模态图像：
+只需要文件与结构化 JSON 时，可显式关闭图像：
 
 ```sh
-pcbdata export-pairs --release preview --identity /你的私密目录/密钥.txt --image-manifest ./rendered/images.json --images required --out ./training-with-images
+pcbdata export-pairs --release preview --identity /你的私密目录/密钥.txt --images none --out ./training-files
 ```
 
 缺图、渲染失败、非官方预览或渲染来源记录不完整时，排除整个版本对并写入 `exclusions.jsonl`，继续处理其余样本。
@@ -124,11 +110,11 @@ pcbdata export-pairs --release preview --identity /你的私密目录/密钥.txt
 
 ## 5. 使用全量数据与划分
 
-全量 release 标记为 `complete` 后，使用同一个入口：
+全量原件 release 标记为 `complete` 后，可先读取文件和结构化状态；原件发布完成不等于全量官方图像已经完成：
 
 ```python
 data = load_dataset("20261206-v1", identity="/你的私密目录/密钥.txt", split="train",
-                    renderer=ImageManifest("rendered/images.json"))
+                    images="none")
 ```
 
 `train / validation / test` 按工程 ID 的固定哈希划分，目标比例 80/10/10。
@@ -161,7 +147,7 @@ data = load_dataset("20261206-v1", identity="/你的私密目录/密钥.txt", sp
 - [底层存储与来源关系](docs/STORAGE.zh-CN.md)
 - [发布流水线与运维说明](docs/ARCHIVE.md)
 - [固定预览版本](releases/20261206-v1.preview.json)
-- [真实样例导出、严格筛选及安装包验证结果](validation/training-pairs-preview.json)
+- [官方图像及端到端样例验收](validation/official-rendered-preview.json)
 - ModelScope：[设计历史](https://modelscope.cn/datasets/Mask2X/pcb-design-history)、[工程资料](https://modelscope.cn/datasets/Mask2X/pcb-projects)、[辅助原件与发布索引](https://modelscope.cn/datasets/Mask2X/pcb-raw-materials)
 
 原件、附件及已有来源/权利声明保留。训练视图是可重建的派生层，内容包仍加密存放，底层 manifest 负责定位和追溯。
