@@ -3,9 +3,12 @@ import concurrent.futures
 from contextlib import contextmanager
 import datetime
 import gzip
+import hashlib
 import json
+import math
 import os
 from pathlib import Path
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -36,6 +39,25 @@ def publication_stage(stage, source, **details):
 
 class SourceDownloadError(RuntimeError):
     """A bounded Wenyon download attempt failed; retained bytes may be resumed."""
+
+
+def rate_limit_delay(error):
+    """Honor the server's 429 delay, including commit-policy ServerError."""
+    if getattr(error, "status_code", None) != 429:
+        return None
+    body = getattr(error, "response_body", None)
+    message = body.get("Message", body.get("message", "")) if isinstance(body, dict) else str(error)
+    delays = []
+    header = getattr(error, "retry_after", None)
+    try:
+        if header is not None and math.isfinite(float(header)):
+            delays.append(max(0, float(header)))
+    except (ValueError, TypeError):
+        pass
+    match = re.search(r"try again after\s+(\d+(?:\.\d+)?)\s+seconds", message, re.IGNORECASE)
+    if match:
+        delays.append(float(match[1]))
+    return max(delays or [60])
 
 
 def retryable_publication(error):
@@ -108,16 +130,83 @@ class Publisher:
         self.api = api
         self.control_repo = owner + "/pcb-raw-materials"
         self.prefix = "runs/" + release
+        self._guard_commit_requests()
+
+    def _guard_commit_requests(self):
+        # Pinned modelscope-hub 0.7.2 maps commit-policy 429 to ServerError,
+        # losing Retry-After handling and potentially splitting/retrying the
+        # batch internally. Intercept this instance's commit boundary so the
+        # first 429 waits before the SDK can issue another commit request.
+        client = getattr(getattr(self.api, "uploader", None), "_client", None)
+        if client is not None:
+            commit = client.create_commit
+            def guarded_commit(**kwargs):
+                return self.hub_write(kwargs["repo_id"], lambda: commit(**kwargs))
+            client.create_commit = guarded_commit
+
+    def wait_for_hub_quota(self):
+        path = self.work / "hub-rate-limit.json"
+        if not path.exists():
+            return
+        quota = json.loads(path.read_text())
+        deadline = float(quota["not_before"])
+        if deadline > time.time():
+            print(json.dumps({"event": "hub_rate_limit_wait", **quota}), flush=True)
+        while time.time() < deadline:
+            now = time.time()
+            status = {"phase": "waiting", "reason": "hub_rate_limit", "repo_id": quota["repo_id"],
+                      "next_attempt_at": datetime.datetime.fromtimestamp(deadline, datetime.timezone.utc).isoformat(),
+                      "remaining_seconds": math.ceil(deadline - now), "heartbeat_at": now}
+            temporary = self.work / "retry-state.tmp"
+            temporary.write_text(json.dumps(status))
+            temporary.replace(self.work / "retry-state.json")
+            time.sleep(min(30, max(0, deadline - time.time())))
+        path.unlink(missing_ok=True)
+        retry = self.work / "retry-state.json"
+        if retry.exists() and json.loads(retry.read_text()).get("reason") == "hub_rate_limit":
+            retry.unlink()
+
+    def hub_write(self, repo, operation):
+        # A quota window can be hours. It must not consume the short transient
+        # retry budget or cause new requests before the server's deadline.
+        while True:
+            self.wait_for_hub_quota()
+            try:
+                return operation()
+            except Exception as error:
+                delay = rate_limit_delay(error)
+                if delay is None:
+                    raise
+                quota = {"repo_id": repo, "not_before": time.time() + delay + 5,
+                         "server_retry_after_seconds": delay, "error_type": type(error).__name__}
+                temporary = self.work / "hub-rate-limit.tmp"
+                temporary.write_text(json.dumps(quota))
+                temporary.replace(self.work / "hub-rate-limit.json")
+                print(json.dumps({"event": "hub_rate_limit_scheduled", **quota}), flush=True)
 
     def upload_verified(self, path, repo, remote):
         path = Path(path)
         size, digest = path.stat().st_size, sha256_file(path)
-        result = self.api.upload_file(repo, "dataset", path, remote, revision="master",
-                                      commit_message=f"Publish verified PCB artifact {path.name}", disable_tqdm=True)
-        commit = result.get("commit_id")
-        if not isinstance(commit, str) or not commit:
-            raise RuntimeError("Upload returned no immutable commit ID")
-        reference = {"repo_id": repo, "revision": commit, "path": remote, "sha256": digest, "bytes": size}
+        expected = {"repo_id": repo, "path": remote, "sha256": digest, "bytes": size}
+        key = hashlib.sha256(json.dumps(expected, sort_keys=True).encode()).hexdigest()
+        receipts = self.work / "metadata-upload-receipts"
+        receipts.mkdir(exist_ok=True)
+        receipt = receipts / (key + ".json")
+        if receipt.exists():
+            reference = json.loads(receipt.read_text())
+            if any(reference.get(k) != v for k, v in expected.items()) or not reference.get("revision"):
+                raise ValueError("Metadata upload receipt does not match local bytes")
+        else:
+            result = self.hub_write(repo, lambda: self.api.upload_file(
+                repo, "dataset", path, remote, revision="master",
+                commit_message=f"Publish verified PCB artifact {path.name}", disable_tqdm=True))
+            commit = result.get("commit_id")
+            if not isinstance(commit, str) or not commit:
+                raise RuntimeError("Upload returned no immutable commit ID")
+            reference = dict(expected, revision=commit)
+            temporary = receipt.with_suffix(".tmp")
+            temporary.write_text(json.dumps(reference))
+            temporary.replace(receipt)
         return self.readback_verified(reference)
 
     def readback_verified(self, reference, ready_timeout=None):
@@ -170,12 +259,12 @@ class Publisher:
             repo = self.owner + "/" + theme
             with publication_stage("upload_packages", row["path"], theme=theme,
                                    bytes=sum(r["cipher_bytes"] for _, _, r in packages)):
-                self.api.upload_folder(repo, "dataset", self.work / "packages" / theme,
+                self.hub_write(repo, lambda: self.api.upload_folder(repo, "dataset", self.work / "packages" / theme,
                                        path_in_repo=f"{self.prefix}/shards", revision="master",
                                        allow_patterns=[cipher.name for _, cipher, _ in packages],
                                        max_workers=parallel, use_cache=True, disable_tqdm=True, sync_remote_repo=False,
                                        tracker_path=str(self.work / f"upload-{sid}-{theme}.json"),
-                                       commit_message=f"Publish encrypted source packages for {row['path']}")
+                                       commit_message=f"Publish encrypted source packages for {row['path']}"))
             # This small receipt creates one immutable snapshot after every blob
             # commit, including an all-cached retry of upload_folder.
             seal = self.work / f"seal-{sid}-{theme}.json"
@@ -317,11 +406,11 @@ class Publisher:
         if catalog_dir.exists():
             shutil.rmtree(catalog_dir)
         entity_count = self.catalog.export(catalog_dir)
-        result = self.api.upload_folder(self.control_repo, "dataset", catalog_dir,
+        result = self.hub_write(self.control_repo, lambda: self.api.upload_folder(self.control_repo, "dataset", catalog_dir,
                                        path_in_repo=f"{self.prefix}/catalog", revision="master", max_workers=6,
                                        use_cache=True, disable_tqdm=True, sync_remote_repo=False,
                                        tracker_path=str(self.work / "catalog-upload.json"),
-                                       commit_message="Publish PCB project and object lookup catalogs")
+                                       commit_message="Publish PCB project and object lookup catalogs"))
         commits = result if isinstance(result, list) else [result]
         commit = next((x.get("commit_id") for x in reversed(commits) if isinstance(x, dict) and x.get("commit_id")), None)
         # A separate, always-uploaded catalog receipt supplies the exact snapshot
@@ -377,6 +466,7 @@ class Publisher:
     def run(self, limit=None, workers=2, mounts=None):
         if not 1 <= workers <= 8:
             raise ValueError("Expected 1–8 preparation workers")
+        self.wait_for_hub_quota()
         rows = source_volumes(self.indexes)
         priority = ["pcb-v3-retrospective-2a236aca-0001.tar.age", "v3-first-000001.tar.age",
                     "pcb-v3-history-supplement-000001.tar.age", "public-products-000310.tar.age"]

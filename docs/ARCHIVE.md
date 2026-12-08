@@ -201,6 +201,14 @@ Transient source-download and Hub availability errors retry from durable
 checkpoints, with six source-operation attempts by default and increasing
 delays. `cloud/status.py` exposes `retry_state` while recovering or after
 exhaustion. Authentication, format and checksum failures still stop the run.
+HTTP 429 is handled separately: the publisher persists the server's retry
+deadline in `hub-rate-limit.json`, reports a waiting heartbeat, and resumes no
+earlier than that deadline. This wait survives a process restart and does not
+consume the six short transient-error attempts. The pinned Hub SDK's commit
+boundary is guarded so its internal retries cannot ignore a policy-related 429.
+Successful metadata commits are saved locally before readback; a readback retry
+reuses that immutable commit and still verifies the full file hash instead of
+creating another identical commit. Quota waits do not bypass repository limits.
 Four packages can upload and read back concurrently; each readback uses a
 single stream to avoid multiplying requests against newly created snapshots.
 A source becomes complete only after full ciphertext readback and checksum
